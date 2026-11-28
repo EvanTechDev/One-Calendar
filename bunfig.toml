@@ -1,6 +1,7 @@
 [install]
 # Match workspace package resolution in development and CI.
-linker = "hoisted"
+linker = "isolated"
+globalStore = true
 
 [test]
 root = "./tests"
