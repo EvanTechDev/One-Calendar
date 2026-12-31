@@ -12,7 +12,8 @@ import {
 import { translations } from '@zntr/i18n/calendar'
 import {
   getEventAccentColor,
-  getEventBackgroundColor,
+  eventFill,
+  eventInk,
 } from '#calendar/lib/event-colors'
 
 const ContextMenu = ({ children }: { children: React.ReactNode }) => (
@@ -184,7 +185,7 @@ export function EventRenderer({
           style={{
             top: `${displayStart}px`,
             height: `${height}px`,
-            backgroundColor: getEventBackgroundColor(event.color, isDark),
+            backgroundColor: eventFill(getEventAccentColor(event.color), isDark),
             width,
             left,
             // Stay under the current-time line (z-30).
@@ -226,15 +227,11 @@ export function EventRenderer({
               />
             </>
           )}
-          <div
-            className={cn('absolute left-0 top-0 w-1 h-full rounded-l-sm')}
-            style={{ backgroundColor: getEventAccentColor(event.color) }}
-          />
-          <div className="pl-1">
+          <div>
             <div
               className="font-medium leading-tight break-words"
               style={{
-                color: getEventAccentColor(event.color),
+                color: eventInk(getEventAccentColor(event.color)),
                 display: '-webkit-box',
                 WebkitBoxOrient: 'vertical',
                 WebkitLineClamp: Math.max(1, Math.floor((height - 8) / 16)),
@@ -247,7 +244,7 @@ export function EventRenderer({
             {showTime && height >= 40 && (
               <div
                 className="text-xs truncate"
-                style={{ color: getEventAccentColor(event.color) }}
+                style={{ color: eventInk(getEventAccentColor(event.color)) }}
               >
                 {layoutEngine.formatHourMinute(
                   displayStartDate.getHours(),
@@ -397,8 +394,7 @@ export function AllDayEventRenderer({
             position: 'absolute',
             left: '0',
             right: '0',
-            opacity: isDark ? 1 : 0.9,
-            backgroundColor: getEventBackgroundColor(event.color, isDark),
+            backgroundColor: eventFill(getEventAccentColor(event.color), isDark),
             zIndex: 10 + index,
           }}
           onMouseDown={handleMouseDown}
@@ -408,12 +404,8 @@ export function AllDayEventRenderer({
           onClick={handleClick}
         >
           <div
-            className={cn('absolute left-0 top-0 w-1 h-full rounded-l-sm')}
-            style={{ backgroundColor: getEventAccentColor(event.color) }}
-          />
-          <div
-            className="pl-1.5 truncate"
-            style={{ color: getEventAccentColor(event.color) }}
+            className="truncate px-1 font-medium"
+            style={{ color: eventInk(getEventAccentColor(event.color)) }}
           >
             {event.title}
           </div>

@@ -353,3 +353,11 @@ export function getCategoryAccentColor(color?: string): string {
   if (eventColor) return EVENT_BG_TO_ACCENT[eventColor] ?? DEFAULT_ACCENT
   return TAILWIND_BG_TO_HEX[color] ?? DEFAULT_ACCENT
 }
+
+/** Tinted surface of an event block, mixed from its accent. */
+export const eventFill = (accent: string, isDark: boolean) =>
+  `color-mix(in oklab, ${accent} ${isDark ? 28 : 16}%, var(--background))`
+
+/** Text on an `eventFill` surface. */
+export const eventInk = (accent: string) =>
+  `color-mix(in oklab, ${accent} 60%, var(--foreground))`

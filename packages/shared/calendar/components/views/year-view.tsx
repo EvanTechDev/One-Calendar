@@ -29,9 +29,9 @@ import { isChildOverlayInteraction } from '#calendar/lib/popover-nesting'
 import { getHorizontalPopoverPlacement } from '@zntr/shared/calendar/lib/popover-placement'
 import { useScrollLock } from '#calendar/hooks/use-scroll-lock'
 import {
-  DEFAULT_ACCENT,
-  EVENT_BG_TO_ACCENT,
-  EVENT_BG_TO_DARK,
+  eventFill,
+  eventInk,
+  getEventAccentColor,
 } from '#calendar/lib/event-colors'
 
 interface YearViewProps {
@@ -59,14 +59,6 @@ interface YearViewProps {
    */
   scrollContainerRef?: RefObject<HTMLElement | null>
   config: ViewConfig
-}
-
-function getAccent(color: string) {
-  return EVENT_BG_TO_ACCENT[color] || DEFAULT_ACCENT
-}
-
-function getDarkBg(color: string) {
-  return EVENT_BG_TO_DARK[color]
 }
 
 interface PopoverState {
@@ -348,7 +340,7 @@ export default function YearView({
                       data-event-id={event.id}
                       type="button"
                       className={cn(
-                        'relative w-full cursor-pointer truncate rounded-sm p-1.5 pl-3 text-left text-xs',
+                        'relative w-full cursor-pointer truncate rounded-sm px-2 py-1.5 text-left text-xs',
                         event.color,
                       )}
                       onClick={(e) => {
@@ -360,17 +352,11 @@ export default function YearView({
                         )
                       }}
                       style={{
-                        backgroundColor: isDark
-                          ? getDarkBg(event.color)
-                          : undefined,
+                        backgroundColor: eventFill(getEventAccentColor(event.color), isDark),
                       }}
                     >
                       <div
-                        className="absolute left-0 top-0 h-full w-1 rounded-l-sm"
-                        style={{ backgroundColor: getAccent(event.color) }}
-                      />
-                      <div
-                        style={{ color: getAccent(event.color) }}
+                        style={{ color: eventInk(getEventAccentColor(event.color)) }}
                         className="truncate"
                       >
                         {event.title || t.unnamedEvent}
@@ -426,16 +412,12 @@ export default function YearView({
                   <button
                     key={event.id}
                     type="button"
-                    // `event.color` supplies the light-mode pastel
-                    // background; the inline style overrides it in dark.
                     className={cn(
-                      'relative w-full cursor-pointer truncate rounded-sm p-2 pl-3.5 text-left text-sm',
+                      'relative w-full cursor-pointer truncate rounded-sm px-2.5 py-2 text-left text-sm',
                       event.color,
                     )}
                     style={{
-                      backgroundColor: isDark
-                        ? getDarkBg(event.color)
-                        : undefined,
+                      backgroundColor: eventFill(getEventAccentColor(event.color), isDark),
                     }}
                     onClick={(e) => {
                       setDaySheet(null)
@@ -443,11 +425,7 @@ export default function YearView({
                     }}
                   >
                     <div
-                      className="absolute left-0 top-0 h-full w-1 rounded-l-sm"
-                      style={{ backgroundColor: getAccent(event.color) }}
-                    />
-                    <div
-                      style={{ color: getAccent(event.color) }}
+                      style={{ color: eventInk(getEventAccentColor(event.color)) }}
                       className="truncate"
                     >
                       {event.title || t.unnamedEvent}

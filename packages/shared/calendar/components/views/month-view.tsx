@@ -15,11 +15,9 @@ import type { CalendarEvent } from '#calendar/lib/calendar-types'
 import { toCalendarDate } from '#calendar/lib/zoned-date'
 import { cn } from '@zntr/utils'
 import {
-  EVENT_BG_TO_ACCENT,
-  EVENT_BG_TO_DARK,
-  DEFAULT_ACCENT,
   getEventAccentColor,
-  getEventBackgroundColor,
+  eventFill,
+  eventInk,
 } from '#calendar/lib/event-colors'
 import { isMobileViewport } from '#calendar/lib/mobile-viewport'
 import { isChildOverlayInteraction } from '#calendar/lib/popover-nesting'
@@ -486,27 +484,13 @@ export default function MonthView({
                           }}
                           style={{
                             opacity: 1,
-                            backgroundColor: isDark
-                              ? EVENT_BG_TO_DARK[event.color]
-                              : undefined,
+                            backgroundColor: eventFill(getEventAccentColor(event.color), isDark),
                           }}
                         >
                           <div
-                            className={cn(
-                              'absolute left-0 top-0 w-1 h-full rounded-l-sm',
-                            )}
+                            className="truncate px-1 font-medium"
                             style={{
-                              backgroundColor:
-                                EVENT_BG_TO_ACCENT[event.color] ??
-                                DEFAULT_ACCENT,
-                            }}
-                          />
-                          <div
-                            className="pl-1.5 truncate"
-                            style={{
-                              color:
-                                EVENT_BG_TO_ACCENT[event.color] ??
-                                DEFAULT_ACCENT,
+                              color: eventInk(getEventAccentColor(event.color)),
                             }}
                           >
                             {event.title}
@@ -557,10 +541,7 @@ export default function MonthView({
                       left: `calc(${startIndex} / 7 * 100% + ${leftInset}px)`,
                       width: `calc(${span} / 7 * 100% - ${leftInset + rightInset}px)`,
                       height: ALL_DAY_BAR_HEIGHT + 'px',
-                      backgroundColor: getEventBackgroundColor(
-                        event.color,
-                        isDark,
-                      ),
+                      backgroundColor: eventFill(getEventAccentColor(event.color), isDark),
                       zIndex: 10 + lane,
                     }}
                     onClick={(e) => {
@@ -573,17 +554,9 @@ export default function MonthView({
                       )
                     }}
                   >
-                    {!segment.continuesLeft && (
-                      <div
-                        className="absolute left-0 top-0 w-1 h-full rounded-l-sm"
-                        style={{
-                          backgroundColor: getEventAccentColor(event.color),
-                        }}
-                      />
-                    )}
                     <div
-                      className="pl-1.5 truncate"
-                      style={{ color: getEventAccentColor(event.color) }}
+                      className="truncate px-1 font-medium"
+                      style={{ color: eventInk(getEventAccentColor(event.color)) }}
                     >
                       {event.title}
                     </div>
@@ -660,30 +633,20 @@ export default function MonthView({
                     // (the same way the year view's popover rows do); the
                     // inline style overrides it with the dark palette.
                     className={cn(
-                      'relative w-full cursor-pointer truncate rounded-sm p-1.5 pl-3 text-left text-xs',
+                      'relative w-full cursor-pointer truncate rounded-sm px-2 py-1.5 text-left text-xs',
                       event.color,
                     )}
                     style={{
-                      backgroundColor: isDark
-                        ? EVENT_BG_TO_DARK[event.color]
-                        : undefined,
+                      backgroundColor: eventFill(getEventAccentColor(event.color), isDark),
                     }}
                     onClick={(e) => {
                       onEventClick(event, e.currentTarget, e.clientX, e.clientY)
                     }}
                   >
                     <div
-                      className="absolute left-0 top-0 h-full w-1 rounded-l-sm"
-                      style={{
-                        backgroundColor:
-                          EVENT_BG_TO_ACCENT[event.color] ?? DEFAULT_ACCENT,
-                      }}
-                    />
-                    <div
                       className="truncate"
                       style={{
-                        color:
-                          EVENT_BG_TO_ACCENT[event.color] ?? DEFAULT_ACCENT,
+                        color: eventInk(getEventAccentColor(event.color)),
                       }}
                     >
                       {event.title}
@@ -725,13 +688,11 @@ export default function MonthView({
                   // `event.color` supplies the light-mode pastel background;
                   // the inline style overrides it with the dark palette.
                   className={cn(
-                    'relative w-full cursor-pointer truncate rounded-sm p-2 pl-3.5 text-left text-sm',
+                    'relative w-full cursor-pointer truncate rounded-sm px-2.5 py-2 text-left text-sm',
                     event.color,
                   )}
                   style={{
-                    backgroundColor: isDark
-                      ? EVENT_BG_TO_DARK[event.color]
-                      : undefined,
+                    backgroundColor: eventFill(getEventAccentColor(event.color), isDark),
                   }}
                   onClick={(e) => {
                     setDaySheet(null)
@@ -739,16 +700,9 @@ export default function MonthView({
                   }}
                 >
                   <div
-                    className="absolute left-0 top-0 h-full w-1 rounded-l-sm"
-                    style={{
-                      backgroundColor:
-                        EVENT_BG_TO_ACCENT[event.color] ?? DEFAULT_ACCENT,
-                    }}
-                  />
-                  <div
                     className="truncate"
                     style={{
-                      color: EVENT_BG_TO_ACCENT[event.color] ?? DEFAULT_ACCENT,
+                      color: eventInk(getEventAccentColor(event.color)),
                     }}
                   >
                     {event.title}

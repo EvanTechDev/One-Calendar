@@ -27,7 +27,8 @@ import {
 } from '#calendar/components/views/selection-range'
 import {
   getEventAccentColor,
-  getEventBackgroundColor,
+  eventFill,
+  eventInk,
 } from '#calendar/lib/event-colors'
 import { isTouchInteraction } from '#calendar/lib/mobile-viewport'
 import {
@@ -39,6 +40,9 @@ import {
 import { useEventResize } from '#calendar/hooks/use-event-resize'
 import { eventsOnDay, useEventsByDay } from '#calendar/hooks/use-events-by-day'
 import { fromCalendarDate, toCalendarDate } from '#calendar/lib/zoned-date'
+
+// Mixed against the theme tokens, so one rule covers every accent.
+const minutesOfDay = (value: Date) => value.getHours() * 60 + value.getMinutes()
 
 interface WeekViewProps {
   date: Date
@@ -135,10 +139,9 @@ export default function WeekView({
       }),
     })
   }, [date, daysToShow, fixedStartDate, config.firstDayOfWeek.value])
-  const TIME_GUTTER_WIDTH = 84
+  const TIME_GUTTER_WIDTH = 64
   // The gutter is a CSS variable with the desktop constant as fallback: on
-  // desktop the variable is never set, so the resolved value is 84px exactly
-  // as before. The Mobile Form sets --wv-gutter on the root (ADR-0019) to
+  // desktop the variable is never set, so the resolved value is the constant. The Mobile Form sets --wv-gutter on the root (ADR-0019) to
   // reclaim width for the seven day columns.
   const gridTemplateColumns = `var(--wv-gutter, ${TIME_GUTTER_WIDTH}px) repeat(${weekDays.length}, minmax(0, 1fr))`
   const t = translations[config.language.code as keyof typeof translations]
@@ -269,7 +272,8 @@ export default function WeekView({
         top:
           initialScrollHour === undefined
             ? Math.max(0, now.getHours() * 60 + now.getMinutes() - 100)
-            : Math.max(0, Math.min(23, initialScrollHour)) * 60,
+            : // Leaves room for the first hour label, which straddles its line.
+              Math.max(0, Math.min(23, initialScrollHour) * 60 - 12),
         behavior: 'auto',
       })
       scrolledTimezoneRef.current = config.timezone
@@ -569,12 +573,14 @@ export default function WeekView({
       const leftInset = segment.continuesLeft ? 0 : ALL_DAY_BAR_INSET
       const rightInset = segment.continuesRight ? 0 : ALL_DAY_BAR_INSET
 
+      const accent = getEventAccentColor(event.color)
+
       return (
         <div
           key={`allday-${event.id}`}
           data-event-id={event.id}
           className={cn(
-            'absolute rounded-md p-1 text-xs cursor-pointer overflow-hidden',
+            'absolute rounded-md px-2 text-xs leading-5 font-medium cursor-pointer overflow-hidden',
             event.color,
             segment.continuesLeft && 'rounded-l-none',
             segment.continuesRight && 'rounded-r-none',
@@ -584,8 +590,8 @@ export default function WeekView({
             left: `calc(${startIndex} / ${weekDays.length} * 100% + ${leftInset}px)`,
             width: `calc(${span} / ${weekDays.length} * 100% - ${leftInset + rightInset}px)`,
             height: ALL_DAY_BAR_HEIGHT + 'px',
-            opacity: isDark ? 1 : 0.9,
-            backgroundColor: getEventBackgroundColor(event.color, isDark),
+            backgroundColor: eventFill(accent, isDark),
+            color: eventInk(accent),
             zIndex: 10 + lane,
           }}
           onMouseDown={(e) => handleEventDragStart(event, e)}
@@ -609,18 +615,7 @@ export default function WeekView({
             }
           }}
         >
-          {!segment.continuesLeft && (
-            <div
-              className={cn('absolute left-0 top-0 w-1 h-full rounded-l-sm')}
-              style={{ backgroundColor: getEventAccentColor(event.color) }}
-            />
-          )}
-          <div
-            className="pl-1.5 truncate"
-            style={{ color: getEventAccentColor(event.color) }}
-          >
-            {event.title}
-          </div>
+          <div className="truncate">{event.title}</div>
         </div>
       )
     })
@@ -636,86 +631,102 @@ export default function WeekView({
     const startMinutes = dragPreview.hour * 60 + dragPreview.minute
     const endMinutes = startMinutes + dragEventDuration
 
+    const accent = getEventAccentColor(draggingEvent.color)
+
     return (
       <div
         className={cn(
-          'absolute rounded-md p-2 text-sm cursor-pointer overflow-hidden',
+          'absolute rounded-md px-2 py-1.5 text-[13px] cursor-pointer overflow-hidden',
           draggingEvent.color,
         )}
         style={{
           top: `${startMinutes}px`,
           height: `${dragEventDuration}px`,
-          opacity: 0.6,
+          opacity: 0.8,
           width: `calc(100% - 4px)`,
           left: '2px',
           zIndex: 100,
-          border: '2px dashed white',
-          backgroundColor: getEventBackgroundColor(
-            draggingEvent?.color,
-            isDark,
-          ),
+          border: `1.5px dashed ${accent}`,
+          backgroundColor: eventFill(accent, isDark),
+          color: eventInk(accent),
           pointerEvents: 'none',
         }}
       >
         <div
-          className={cn('absolute left-0 top-0 w-1 h-full rounded-l-sm')}
-          style={{ backgroundColor: getEventAccentColor(draggingEvent.color) }}
-        />
-        <div className="pl-1">
-          <div
-            className="font-medium leading-tight break-words"
-            style={{
-              color: getEventAccentColor(draggingEvent.color),
-              // Match the real block: wrap to as many lines as the preview's
-              // height allows instead of always truncating to one line.
-              display: '-webkit-box',
-              WebkitBoxOrient: 'vertical',
-              WebkitLineClamp: Math.max(
-                1,
-                Math.floor((dragEventDuration - 8) / 16),
-              ),
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {draggingEvent.title}
-          </div>
-          {dragEventDuration >= 40 && (
-            <div className="text-xs text-white/90 truncate">
-              {formatHourMinute(dragPreview.hour, dragPreview.minute)} -{' '}
-              {formatHourMinute(Math.floor(endMinutes / 60), endMinutes % 60)}
-            </div>
-          )}
+          className="font-medium leading-tight break-words"
+          style={{
+            // Match the real block: wrap to as many lines as the preview's
+            // height allows instead of always truncating to one line.
+            display: '-webkit-box',
+            WebkitBoxOrient: 'vertical',
+            WebkitLineClamp: Math.max(
+              1,
+              Math.floor((dragEventDuration - 8) / 16),
+            ),
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {draggingEvent.title}
         </div>
+        {dragEventDuration >= 40 && (
+          <div className="text-[11px] tabular-nums opacity-75 truncate">
+            {formatHourMinute(dragPreview.hour, dragPreview.minute)} -{' '}
+            {formatHourMinute(Math.floor(endMinutes / 60), endMinutes % 60)}
+          </div>
+        )}
       </div>
     )
   }
 
+  // One layout pass per day, shared by the day strip in the header and the
+  // timed blocks in the grid.
+  const dayLayouts = weekDays.map((day) => {
+    const { regularEvents } = layoutEngine.separateEvents(
+      eventsOnDay(eventsByDay, day),
+      day,
+    )
+    return layoutEngine.layoutEventsForDay(regularEvents, day)
+  })
+  const timedLayouts = dayLayouts.flat()
+  const stripStart = Math.min(
+    7 * 60,
+    ...timedLayouts.map((layout) => minutesOfDay(layout.start)),
+  )
+  const stripSpan =
+    Math.max(
+      22 * 60,
+      ...timedLayouts.map((layout) => minutesOfDay(layout.end)),
+    ) - stripStart
+  const nowMinutes = weekDays.some((day) => isSameDay(day, today))
+    ? minutesOfDay(today)
+    : null
+
   return (
-    <div className="calendar-display flex flex-col h-full max-md:[--wv-gutter:3rem] max-md:text-xs">
+    <div className="calendar-display flex flex-col h-full bg-background max-md:[--wv-gutter:3rem] max-md:text-xs">
       <div
-        className="relative z-30 bg-background border-b"
+        className="relative z-30 bg-background border-b border-border/70"
         style={{ paddingRight: scrollbarWidth + 'px' }}
       >
         {/* One grid holds both the weekday header and the all-day area, so
-            the divide-x lines run through both and always match. */}
+            their columns always match. */}
         <div className="relative">
-          <div className="grid divide-x" style={{ gridTemplateColumns }}>
-            <div className="relative text-sm text-muted-foreground max-md:text-[10px]">
+          <div className="grid" style={{ gridTemplateColumns }}>
+            <div className="relative text-[11px] text-muted-foreground max-md:text-[10px]">
               {allDayRowHeight > 0 && (
                 <span
-                  className="absolute right-3 max-md:right-1.5 max-md:truncate max-md:max-w-full"
-                  style={{ bottom: allDayRowHeight - 20 + 'px' }}
+                  className="absolute right-2 max-md:right-1.5 max-md:truncate max-md:max-w-full"
+                  style={{ bottom: allDayRowHeight - 18 + 'px' }}
                 >
                   {t.allDay}
                 </span>
               )}
             </div>
-            {weekDays.map((day) => (
+            {weekDays.map((day, dayIndex) => (
               <div key={day.toString()}>
-                <div className="p-2 text-center max-md:p-1">
+                <div className="px-0.5 pt-2 pb-2.5">
                   <div
-                    className="flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md px-1 py-0.5 hover:bg-accent max-md:gap-1"
+                    className="flex min-w-0 cursor-pointer flex-col items-start gap-0.5 rounded-lg px-1.5 py-1 hover:bg-accent max-md:items-center max-md:px-0"
                     role="button"
                     tabIndex={0}
                     // Weekday name and date chip are the same control, so the
@@ -730,18 +741,42 @@ export default function WeekView({
                       }
                     }}
                   >
-                    <div className="min-w-0 truncate">
+                    <div className="max-w-full truncate text-[11px] font-medium text-muted-foreground">
                       {t.weekdays[day.getDay()]}
                     </div>
                     <div
                       className={cn(
-                        'flex h-6 w-6 shrink-0 items-center justify-center text-sm',
+                        'flex h-8 shrink-0 items-center text-[22px] leading-none font-semibold tracking-tight tabular-nums max-md:h-6 max-md:text-sm',
                         isSameDay(day, today) &&
-                          'rounded-md bg-cal-today text-cal-today-foreground',
+                          'min-w-8 justify-center rounded-lg bg-cal-today px-1.5 text-cal-today-foreground max-md:min-w-6',
                       )}
                     >
                       {format(day, 'd')}
                     </div>
+                  </div>
+                  {/* The day's shape at a glance, still readable once its
+                      events have scrolled out of view. */}
+                  <div
+                    aria-hidden="true"
+                    data-day-strip
+                    className="relative mx-1.5 mt-1.5 h-1 overflow-hidden rounded-full bg-muted max-md:mx-0.5"
+                  >
+                    {dayLayouts[dayIndex].map(({ event, start, end }) => {
+                      const from = minutesOfDay(start)
+                      const length = Math.max(minutesOfDay(end) - from, 0)
+
+                      return (
+                        <span
+                          key={event.id}
+                          className="absolute inset-y-0 rounded-full"
+                          style={{
+                            left: `${((from - stripStart) / stripSpan) * 100}%`,
+                            width: `${Math.max((length / stripSpan) * 100, 3)}%`,
+                            backgroundColor: getEventAccentColor(event.color),
+                          }}
+                        />
+                      )
+                    })}
                   </div>
                 </div>
                 {allDayRowHeight > 0 && (
@@ -766,43 +801,50 @@ export default function WeekView({
       </div>
 
       <div
-        className="flex-1 grid divide-x overflow-auto"
+        className="flex-1 grid overflow-auto"
         style={{ gridTemplateColumns }}
         ref={scrollContainerRef}
       >
-        <div className="text-sm text-muted-foreground max-md:text-[10px]">
+        <div className="relative text-[11px] tabular-nums text-muted-foreground max-md:text-[10px]">
           {HOURS.map((hour) => (
-            <div key={hour} className="h-[60px] relative border-gray-200">
+            <div key={hour} className="h-[60px] relative">
               <span
                 className={cn(
-                  'absolute right-3 max-md:right-1.5',
+                  'absolute right-2 max-md:right-1.5',
                   hour === 0 ? 'top-0' : 'top-0 -translate-y-1/2',
+                  nowMinutes !== null &&
+                    Math.abs(hour * 60 - nowMinutes) < 12 &&
+                    'invisible',
                 )}
               >
                 {formatTime(hour)}
               </span>
             </div>
           ))}
+          {nowMinutes !== null && (
+            <span
+              className="absolute right-1 -translate-y-1/2 rounded-md bg-cal-now px-1 py-px text-[10px] font-semibold text-background"
+              style={{ top: `${nowMinutes}px` }}
+            >
+              {formatHourMinute(today.getHours(), today.getMinutes())}
+            </span>
+          )}
         </div>
 
         {weekDays.map((day, dayIndex) => {
-          const dayEvents = eventsOnDay(eventsByDay, day)
-
-          const { regularEvents } = layoutEngine.separateEvents(dayEvents, day)
-
-          const eventLayouts = layoutEngine.layoutEventsForDay(
-            regularEvents,
-            day,
-          )
+          const eventLayouts = dayLayouts[dayIndex]
 
           return (
             <div
               key={day.toString()}
-              className="relative grid-col select-none"
+              className={cn(
+                'relative grid-col select-none',
+                isSameDay(day, today) && 'bg-muted/40',
+              )}
               onMouseDown={(event) => handleGridMouseDown(dayIndex, event)}
             >
               {HOURS.map((hour) => (
-                <div key={hour} className="h-[60px] border-t" />
+                <div key={hour} className="h-[60px] border-t border-border/60" />
               ))}
 
               {eventLayouts.map(
@@ -836,26 +878,29 @@ export default function WeekView({
                     !isResizing &&
                     endMinutes >= startMinutes
 
+                  const accent = getEventAccentColor(event.color)
+
                   return (
                     <div
                       key={`${event.id}-${day.toISOString().split('T')[0]}`}
                       data-event-id={event.id}
                       className={cn(
-                        'absolute cursor-pointer overflow-hidden rounded-md',
-                        isCompact ? 'px-1.5 py-1 text-xs' : 'p-2 text-sm',
+                        'absolute cursor-pointer overflow-hidden rounded-md ring-1 ring-background transition-[filter] hover:brightness-[0.97] dark:hover:brightness-110',
+                        isCompact
+                          ? 'px-1.5 py-0.5 text-xs'
+                          : 'px-2 py-1.5 text-[13px]',
+                        'max-md:px-1 max-md:text-[11px]',
                         event.color,
                       )}
                       style={{
                         top: `${renderStart}px`,
                         height: `${height}px`,
-                        backgroundColor: getEventBackgroundColor(
-                          event.color,
-                          isDark,
-                        ),
+                        backgroundColor: eventFill(accent, isDark),
+                        color: eventInk(accent),
                         width,
                         left,
                         // Stay under the current-time line (z-30).
-            zIndex: Math.min(stackIndex + 1, 29),
+                        zIndex: Math.min(stackIndex + 1, 29),
                       }}
                       onMouseDown={(e) => handleEventDragStart(event, e)}
                       onMouseUp={handleEventDragEnd}
@@ -905,49 +950,33 @@ export default function WeekView({
                         </>
                       )}
                       <div
-                        className={cn(
-                          'absolute left-0 top-0 w-1 h-full rounded-l-sm',
-                        )}
+                        className="font-medium leading-tight break-words"
                         style={{
-                          backgroundColor: getEventAccentColor(event.color),
+                          display: '-webkit-box',
+                          WebkitBoxOrient: 'vertical',
+                          WebkitLineClamp: Math.max(
+                            1,
+                            Math.floor((height - 8) / 16),
+                          ),
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
                         }}
-                      />
-                      <div className="pl-1">
-                        <div
-                          className="font-medium leading-tight break-words"
-                          style={{
-                            color: getEventAccentColor(event.color),
-                            display: '-webkit-box',
-                            WebkitBoxOrient: 'vertical',
-                            WebkitLineClamp: Math.max(
-                              1,
-                              Math.floor((height - 8) / 16),
-                            ),
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {event.title}
-                        </div>
-                        {height >= 40 && (
-                          <div
-                            className="text-xs truncate"
-                            style={{
-                              color: getEventAccentColor(event.color),
-                            }}
-                          >
-                            {formatHourMinute(
-                              displayStartDate.getHours(),
-                              displayStartDate.getMinutes(),
-                            )}{' '}
-                            -{' '}
-                            {formatHourMinute(
-                              displayEndDate.getHours(),
-                              displayEndDate.getMinutes(),
-                            )}
-                          </div>
-                        )}
+                      >
+                        {event.title}
                       </div>
+                      {height >= 40 && (
+                        <div className="text-[11px] tabular-nums opacity-75 truncate max-md:hidden">
+                          {formatHourMinute(
+                            displayStartDate.getHours(),
+                            displayStartDate.getMinutes(),
+                          )}{' '}
+                          -{' '}
+                          {formatHourMinute(
+                            displayEndDate.getHours(),
+                            displayEndDate.getMinutes(),
+                          )}
+                        </div>
+                      )}
                     </div>
                   )
                 },

@@ -18,7 +18,8 @@ import {
 import type { ViewConfig } from '#calendar/lib/calendar-types'
 import {
   getEventAccentColor,
-  getEventBackgroundColor,
+  eventFill,
+  eventInk,
 } from '#calendar/lib/event-colors'
 import { isTouchInteraction } from '#calendar/lib/mobile-viewport'
 import {
@@ -403,22 +404,15 @@ export default function DayView({
           left: '2px',
           zIndex: 100,
           border: '2px dashed white',
-          backgroundColor: getEventBackgroundColor(
-            draggingEvent?.color,
-            isDark,
-          ),
+          backgroundColor: eventFill(getEventAccentColor(draggingEvent.color), isDark),
           pointerEvents: 'none',
         }}
       >
-        <div
-          className={cn('absolute left-0 top-0 w-1 h-full rounded-l-sm')}
-          style={{ backgroundColor: getEventAccentColor(draggingEvent.color) }}
-        />
-        <div className="pl-1">
+        <div>
           <div
             className="font-medium leading-tight break-words"
             style={{
-              color: getEventAccentColor(draggingEvent.color),
+              color: eventInk(getEventAccentColor(draggingEvent.color)),
               // Match the real block: wrap to as many lines as the preview's
               // height allows instead of always truncating to one line.
               display: '-webkit-box',

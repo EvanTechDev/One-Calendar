@@ -44,6 +44,11 @@ import { cn } from '@zntr/utils'
 import { format } from 'date-fns'
 import { translations, useLanguage } from '@zntr/i18n/calendar'
 import { dateLocale } from '#calendar/lib/date-locale'
+import {
+  calculateDaysLeft,
+  parseDateString,
+  TEXT_COLOR_MAP,
+} from '#calendar/lib/countdown-days'
 import { toast } from 'sonner'
 import { ClockDashed } from '#calendar/components/icons/clock-dashed'
 import {
@@ -77,9 +82,13 @@ interface Countdown {
   createdAt?: string
 }
 
+/** Where the tool opens: the list, a new countdown, or one countdown. */
+export type CountdownInitial = 'create' | { id: string }
+
 interface CountdownToolProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  initial?: CountdownInitial
 }
 
 type TranslationKey = keyof (typeof translations)['en']
@@ -122,22 +131,6 @@ const SORT_OPTIONS: ListSortOption[] = [
   { value: 'created-asc', labelKey: 'countdownSortCreatedAsc', Icon: History },
 ]
 
-const parseDateString = (dateStr: string) => {
-  const [year, month, day] = dateStr.split('-').map(Number)
-  return new Date(year, month - 1, day)
-}
-
-const TEXT_COLOR_MAP: Record<string, string> = {
-  'bg-red-500': '#ef4444',
-  'bg-blue-500': '#3b82f6',
-  'bg-green-500': '#22c55e',
-  'bg-yellow-500': '#eab308',
-  'bg-purple-500': '#a855f7',
-  'bg-pink-500': '#ec4899',
-  'bg-indigo-500': '#6366f1',
-  'bg-orange-500': '#f97316',
-}
-
 const toDateString = (date: Date) => {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -145,11 +138,28 @@ const toDateString = (date: Date) => {
   return `${year}-${month}-${day}`
 }
 
+const toCountdown = (
+  c: ReturnType<typeof useCountdowns>['countdowns'][number],
+): Countdown => ({
+  id: c.id,
+  name: c.name,
+  date: c.targetDate.split('T')[0],
+  repeat: c.repeat,
+  description: c.description ?? '',
+  color: c.color ?? 'bg-blue-500',
+  icon: c.icon ?? 'Clock',
+  createdAt: c.createdAt,
+})
+
 /**
  * The countdown list/detail/edit stack without its Sheet shell. The desktop
  * right-rail tool and the mobile drawer tab both render this.
  */
-export function CountdownBody() {
+export function CountdownBody({
+  initial,
+}: {
+  initial?: CountdownInitial
+} = {}) {
   const {
     countdowns: serverCountdowns,
     createCountdown,
@@ -158,13 +168,26 @@ export function CountdownBody() {
   const { readOnly } = useCalendarConnection()
   const [countdowns, setCountdowns] = useState<Countdown[]>([])
   const [selectedCountdown, setSelectedCountdown] = useState<Countdown | null>(
-    null,
+    () => {
+      if (typeof initial !== 'object') return null
+      const found = serverCountdowns.find((c) => c.id === initial.id)
+      return found ? toCountdown(found) : null
+    },
   )
-  const [newCountdown, setNewCountdown] = useState<Partial<Countdown>>({
+  const [newCountdown, setNewCountdown] = useState<Partial<Countdown>>(() => ({
     color: 'bg-blue-500',
     icon: 'Clock',
+    ...(initial === 'create' && {
+      name: '',
+      date: toDateString(new Date()),
+      repeat: 'none',
+      description: '',
+    }),
+  }))
+  const [view, setView] = useState<'list' | 'detail' | 'edit'>(() => {
+    if (initial === 'create') return 'edit'
+    return selectedCountdown ? 'detail' : 'list'
   })
-  const [view, setView] = useState<'list' | 'detail' | 'edit'>('list')
   const [language] = useLanguage()
   const t = translations[language]
   const [search, setSearch] = useState('')
@@ -176,18 +199,7 @@ export function CountdownBody() {
   )
 
   useEffect(() => {
-    setCountdowns(
-      serverCountdowns.map((c) => ({
-        id: c.id,
-        name: c.name,
-        date: c.targetDate.split('T')[0],
-        repeat: c.repeat as Countdown['repeat'],
-        description: c.description ?? '',
-        color: c.color ?? 'bg-blue-500',
-        icon: c.icon ?? 'Clock',
-        createdAt: c.createdAt,
-      })),
-    )
+    setCountdowns(serverCountdowns.map(toCountdown))
   }, [serverCountdowns])
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date())
   const [calendarOpen, setCalendarOpen] = useState(false)
@@ -227,68 +239,6 @@ export function CountdownBody() {
       day: 'numeric',
     }
     return date.toLocaleDateString(language, options)
-  }
-
-  const calculateDaysLeft = (dateStr: string, repeat: Countdown['repeat']) => {
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-
-    const targetDate = parseDateString(dateStr)
-
-    const daysInMonth = (year: number, monthIndex: number) =>
-      new Date(year, monthIndex + 1, 0).getDate()
-
-    const buildClampedDate = (
-      year: number,
-      monthIndex: number,
-      day: number,
-    ) => {
-      const clampedDay = Math.min(day, daysInMonth(year, monthIndex))
-      return new Date(year, monthIndex, clampedDay)
-    }
-
-    let nextDate = new Date(targetDate)
-
-    if (repeat === 'weekly') {
-      const targetDay = targetDate.getDay()
-      const todayDay = today.getDay()
-      const daysToAdd = (targetDay - todayDay + 7) % 7
-      nextDate = new Date(today)
-      nextDate.setDate(today.getDate() + daysToAdd)
-    } else if (repeat === 'monthly') {
-      nextDate = buildClampedDate(
-        today.getFullYear(),
-        today.getMonth(),
-        targetDate.getDate(),
-      )
-      if (nextDate < today) {
-        const nextMonth = today.getMonth() + 1
-        const year = today.getFullYear() + Math.floor(nextMonth / 12)
-        const month = nextMonth % 12
-        nextDate = buildClampedDate(year, month, targetDate.getDate())
-      }
-    } else if (repeat === 'yearly') {
-      nextDate = buildClampedDate(
-        today.getFullYear(),
-        targetDate.getMonth(),
-        targetDate.getDate(),
-      )
-      if (nextDate < today) {
-        nextDate = buildClampedDate(
-          today.getFullYear() + 1,
-          targetDate.getMonth(),
-          targetDate.getDate(),
-        )
-      }
-    }
-
-    if (repeat === 'none') {
-      const diffTime = targetDate.getTime() - today.getTime()
-      return Math.ceil(diffTime / (1000 * 60 * 60 * 24))
-    }
-
-    const diffTime = nextDate.getTime() - today.getTime()
-    return Math.ceil(diffTime / (1000 * 60 * 60 * 24))
   }
 
   const getTodayDateString = () => {
@@ -815,7 +765,11 @@ export function CountdownBody() {
   )
 }
 
-export function CountdownTool({ open, onOpenChange }: CountdownToolProps) {
+export function CountdownTool({
+  open,
+  onOpenChange,
+  initial,
+}: CountdownToolProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       {/*
@@ -827,7 +781,7 @@ export function CountdownTool({ open, onOpenChange }: CountdownToolProps) {
        * `[&_button:hover]:text-inherit`.
        */}
       <SheetContent side="right" className="w-[360px] sm:w-[420px] p-0">
-        <CountdownBody />
+        <CountdownBody initial={initial} />
       </SheetContent>
     </Sheet>
   )

@@ -68,7 +68,6 @@ export type { CalendarEvent }
 import { getValidTimezone } from '#calendar/lib/timezone'
 import { toCalendarDate } from '#calendar/lib/zoned-date'
 import { uuid } from '#calendar/lib/uuid'
-import RightSidebar from '#calendar/components/sidebar/right-sidebar'
 import { addDays, addYears, subDays, subYears } from 'date-fns'
 import type { EventInvite } from '#calendar/components/event/event-preview'
 import AuthWaitingLoading from '#calendar/components/auth-waiting-loading'
@@ -1519,6 +1518,7 @@ export default function Calendar({
           selectedDate={sidebarDate}
           isCollapsed={isSidebarCollapsed}
           onToggleCollapse={toggleSidebar}
+          onEventClick={handleNavigateAndPreview}
           selectedCategoryFilters={selectedCategoryFilters}
           onCategoryFilterChange={(categoryId, checked) => {
             setSelectedCategoryFilters((prev) => {
@@ -1565,10 +1565,7 @@ export default function Calendar({
             (select, command palette, menus) is portalled to <body>, so the
             overflow container cannot clip them.
           */}
-          <header className="flex items-center px-4 h-16 border-b relative z-40 bg-background overflow-x-auto">
-            {/* Cover strip for the right rail's slice of the header border.
-                The rail has no mobile surface, so neither does this. */}
-            <div className="pointer-events-none absolute right-0 bottom-0 h-px w-14 bg-background max-md:hidden" />
+          <header className="relative z-40 flex h-14 items-center gap-2 overflow-x-auto border-b border-border/70 bg-background px-3">
             {/*
               `min-w-0` on the left cluster and `shrink-0` on the controls
               inside it. The header is one fixed-height non-wrapping row, so
@@ -1577,74 +1574,83 @@ export default function Calendar({
               row too, and the long date beside it is the part that should give
               way, not the navigation.
             */}
-            <div className="flex min-w-0 items-center space-x-4 max-md:space-x-2">
+            <div className="flex min-w-0 items-center gap-2">
               {/*
-                Two mutually exclusive leading buttons: the desktop collapse
+                Two mutually exclusive leading buttons: the desktop panel
                 toggle and the mobile hamburger that opens the drawer
                 (ADR-0019). Swapped by breakpoint, never both visible.
               */}
               <Button
-                variant="outline"
+                variant="ghost"
+                size="icon"
                 onClick={toggleSidebar}
-                size="sm"
-                className="shrink-0 max-md:hidden"
+                aria-expanded={!isSidebarCollapsed}
+                className="size-8 shrink-0 max-md:hidden"
               >
-                <PanelLeft />
+                <PanelLeft className="h-4 w-4" />
               </Button>
               <Button
-                variant="outline"
+                variant="ghost"
+                size="icon"
                 onClick={() => setMobileDrawerOpen(true)}
-                size="sm"
-                className="shrink-0 md:hidden"
+                className="size-8 shrink-0 md:hidden"
                 aria-label={t.menu}
               >
-                <Menu />
-              </Button>
-              {/*
-                The Mobile Form's top bar is a single iconified row: "today"
-                becomes an icon and the prev/next arrows disappear —
-                navigation happens via "today" and the drawer's mini calendar.
-              */}
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleTodayClick}
-                className="shrink-0 max-md:hidden"
-              >
-                {t.today}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleTodayClick}
-                className="shrink-0 md:hidden"
-                aria-label={t.today}
-              >
-                <CalendarCheck />
+                <Menu className="h-4 w-4" />
               </Button>
               {view !== 'analytics' && (
-                <>
-                  <div className="flex shrink-0 items-center space-x-1 max-md:hidden">
+                <span className="min-w-0 truncate text-xl font-semibold tracking-tight max-md:text-base">
+                  {formatDateDisplay(date)}
+                </span>
+              )}
+            </div>
+
+            <div className="ml-auto flex shrink-0 items-center gap-1">
+              <TooltipProvider delayDuration={300}>
+                {/*
+                  The Mobile Form's top bar is a single iconified row: "today"
+                  becomes an icon and the prev/next arrows disappear —
+                  navigation happens via "today" and the drawer's mini calendar.
+                */}
+                <div className="flex shrink-0 items-center rounded-lg border border-border/70 max-md:hidden">
+                  {view !== 'analytics' && (
                     <Button
                       variant="ghost"
                       size="icon"
+                      className="size-7"
                       onClick={handlePrevious}
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={handleNext}>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7"
+                    onClick={handleTodayClick}
+                  >
+                    {t.today}
+                  </Button>
+                  {view !== 'analytics' && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-7"
+                      onClick={handleNext}
+                    >
                       <ChevronRight className="h-4 w-4" />
                     </Button>
-                  </div>
-                  <span className="min-w-0 truncate text-lg max-md:text-base">
-                    {formatDateDisplay(date)}
-                  </span>
-                </>
-              )}
-            </div>
-
-            <div className="ml-auto flex shrink-0 items-center space-x-2">
-              <TooltipProvider delayDuration={300}>
+                  )}
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleTodayClick}
+                  className="size-8 shrink-0 md:hidden"
+                  aria-label={t.today}
+                >
+                  <CalendarCheck className="h-4 w-4" />
+                </Button>
                 <div className="relative z-50 shrink-0">
                   <Select
                     value={
@@ -1694,9 +1700,9 @@ export default function Calendar({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       size="icon"
-                      className="rounded-full h-8 w-8"
+                      className="size-8"
                       aria-label={t.searchEvents}
                       onClick={openSearchPalette}
                     >
@@ -1713,9 +1719,9 @@ export default function Calendar({
                           (ADR-0019): hamburger, date, today, view, search,
                           profile. Help stays desktop-only. */}
                         <Button
-                          variant="outline"
+                          variant="ghost"
                           size="icon"
-                          className="rounded-full h-8 w-8 max-md:hidden"
+                          className="size-8 max-md:hidden"
                           aria-label={t.help}
                         >
                           <CircleHelp className="h-4 w-4" />
@@ -1764,11 +1770,24 @@ export default function Calendar({
                   className="rounded-full h-8 w-8"
                   onNavigateToView={handleNavigateToView}
                 />
+                {view !== 'analytics' && isSidebarCollapsed && (
+                  <Button
+                    size="icon"
+                    className="ml-1 size-8 shrink-0 max-md:hidden"
+                    aria-label={t.createEvent}
+                    onClick={() => {
+                      setSelectedEvent(null)
+                      handleTimeRangeSelect(new Date())
+                    }}
+                  >
+                    <Plus className="size-4" />
+                  </Button>
+                )}
               </TooltipProvider>
             </div>
           </header>
           <div
-            className="relative flex-1 overflow-auto pr-14 max-md:pr-0"
+            className="relative flex-1 overflow-auto"
             ref={calendarRef}
             aria-busy={isCalendarView(view) && !calendarDataReady}
           >
@@ -1900,14 +1919,6 @@ export default function Calendar({
             <Plus className="size-5" />
           </Button>
         )}
-
-        {}
-        <RightSidebar
-          onViewChange={handleViewChange}
-          onEventClick={(event) => {
-            handleNavigateAndPreview(event)
-          }}
-        />
 
         {}
         <EventPreview
@@ -2244,6 +2255,8 @@ export interface LandingDemoProps {
   date: Date
   view?: ViewType
   className?: string
+  countdowns?: DataProviderDemo['countdowns']
+  bookmarks?: DataProviderDemo['bookmarks']
 }
 
 /**
@@ -2257,6 +2270,8 @@ export function LandingDemo({
   date,
   view = 'week',
   className,
+  countdowns,
+  bookmarks,
 }: LandingDemoProps) {
   const initialData = useMemo(
     () => ({ events, calendars: categories }),
@@ -2264,6 +2279,8 @@ export function LandingDemo({
   )
   const demoData = useMemo<DataProviderDemo>(
     () => ({
+      countdowns,
+      bookmarks,
       events: events.map((event) => ({
         id: event.id,
         userId: 'landing-demo',
@@ -2301,7 +2318,7 @@ export function LandingDemo({
         skipLanding: true,
       },
     }),
-    [events, categories, view],
+    [events, categories, view, countdowns, bookmarks],
   )
   const demoHost = useMemo<CalendarHost>(
     () => ({
