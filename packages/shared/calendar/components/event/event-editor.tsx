@@ -1529,23 +1529,23 @@ export default function EventEditor({
             {isAiParsing && (
               <div aria-hidden="true" className="event-ai-splash" />
             )}
-            <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-3.5">
-              <h2 className="select-none font-heading text-[17px] font-semibold tracking-tight">
+            <div className="flex shrink-0 items-center justify-between px-5 pt-4 pb-2">
+              <h2 className="select-none text-lg font-semibold">
                 {event ? t.update : t.createEvent}
               </h2>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="size-8 -mr-1.5 text-muted-foreground"
+                className="h-8 w-8 -mr-1"
                 aria-label={t.cancel}
                 onClick={() => onOpenChange(false)}
               >
                 <X className="h-4 w-4" />
               </Button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-5">
-              <div className="min-w-0 space-y-4">
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
+              <div className="min-w-0 space-y-4 pb-2">
                 {/*
                 The title field lives OUTSIDE the <form> below, and that is
                 the fix for "Enter in the title jumps to the next input".
@@ -2370,7 +2370,7 @@ export default function EventEditor({
                         />
                     </div>
 
-                    <div className="sticky bottom-0 z-10 -mx-5 -mb-5 mt-2 flex justify-end gap-2 rounded-b-xl border-t border-border bg-muted/70 px-5 py-3.5 backdrop-blur-sm">
+                    <div className="flex justify-end gap-2">
                       {event && (
                         <Button
                           type="button"

@@ -277,7 +277,7 @@ function AssistantPart({
             : t.aiToolStopped
   const StatusIcon = failed ? TriangleAlert : done ? Check : CircleDashed
   return (
-    <div className="rounded-lg border border-border bg-muted/40">
+    <div className="rounded-lg border bg-muted/20">
       <details className="group/tool" open={approvalId ? true : undefined}>
         <summary className="cursor-pointer list-none rounded-lg px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
           <Marker className="gap-2 text-xs">
@@ -398,7 +398,7 @@ function ToolDetail({ label, value }: { label: string; value: unknown }) {
   return (
     <div>
       <p className="mb-1 font-medium text-muted-foreground">{label}</p>
-      <pre className="max-h-40 overflow-auto whitespace-pre-wrap wrap-break-word rounded-md border border-border bg-muted/60 p-2 text-xs">
+      <pre className="max-h-40 overflow-auto whitespace-pre-wrap wrap-break-word rounded bg-muted/50 p-2 text-xs">
         {typeof value === 'string' ? value : JSON.stringify(value, null, 2)}
       </pre>
     </div>

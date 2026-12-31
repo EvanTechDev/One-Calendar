@@ -39,7 +39,7 @@ export function PaletteSearchResults({
     <CommandList className="min-h-48 max-h-[min(24rem,calc(100dvh-13rem))]">
       {status === 'idle' && (
         <div className="flex min-h-48 flex-col items-center justify-center gap-3 px-6 py-8 text-center">
-          <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
+          <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <Search className="size-5" aria-hidden="true" />
           </span>
           <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
@@ -67,7 +67,7 @@ export function PaletteSearchResults({
       )}
       {status === 'ready' && hits.length === 0 && (
         <div className="flex min-h-48 flex-col items-center justify-center gap-3 px-6 py-8 text-center">
-          <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
+          <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <CalendarSearch className="size-5" aria-hidden="true" />
           </span>
           <div className="space-y-1">

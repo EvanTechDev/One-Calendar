@@ -692,19 +692,19 @@ export default function WeekView({
   }
 
   return (
-    <div className="calendar-display flex h-full flex-col bg-card max-md:[--wv-gutter:3rem] max-md:text-xs">
+    <div className="calendar-display flex flex-col h-full max-md:[--wv-gutter:3rem] max-md:text-xs">
       <div
-        className="relative z-30 border-b border-border bg-card"
+        className="relative z-30 bg-background border-b"
         style={{ paddingRight: scrollbarWidth + 'px' }}
       >
         {/* One grid holds both the weekday header and the all-day area, so
             the divide-x lines run through both and always match. */}
         <div className="relative">
           <div className="grid divide-x" style={{ gridTemplateColumns }}>
-            <div className="relative bg-muted/30 text-right text-[11px] font-medium text-muted-foreground max-md:text-[10px]">
+            <div className="relative text-sm text-muted-foreground max-md:text-[10px]">
               {allDayRowHeight > 0 && (
                 <span
-                  className="absolute right-3 max-md:right-1.5 max-md:max-w-full max-md:truncate"
+                  className="absolute right-3 max-md:right-1.5 max-md:truncate max-md:max-w-full"
                   style={{ bottom: allDayRowHeight - 20 + 'px' }}
                 >
                   {t.allDay}
@@ -730,14 +730,14 @@ export default function WeekView({
                       }
                     }}
                   >
-                    <div className="min-w-0 truncate text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                    <div className="min-w-0 truncate">
                       {t.weekdays[day.getDay()]}
                     </div>
                     <div
                       className={cn(
-                        'flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md px-1 font-heading text-base font-semibold tracking-tight tabular-nums',
+                        'flex h-6 w-6 shrink-0 items-center justify-center text-sm',
                         isSameDay(day, today) &&
-                          'bg-cal-today text-cal-today-foreground',
+                          'rounded-md bg-cal-today text-cal-today-foreground',
                       )}
                     >
                       {format(day, 'd')}
@@ -770,9 +770,9 @@ export default function WeekView({
         style={{ gridTemplateColumns }}
         ref={scrollContainerRef}
       >
-        <div className="bg-muted/30 text-right text-[11px] font-medium tabular-nums text-muted-foreground max-md:text-[10px]">
+        <div className="text-sm text-muted-foreground max-md:text-[10px]">
           {HOURS.map((hour) => (
-            <div key={hour} className="relative h-[60px] border-border">
+            <div key={hour} className="h-[60px] relative border-gray-200">
               <span
                 className={cn(
                   'absolute right-3 max-md:right-1.5',
