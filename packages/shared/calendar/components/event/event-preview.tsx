@@ -496,7 +496,7 @@ export default function EventPreview({
           // full-screen overlay (ADR-0019); the rule lives in globals.css.
           // There the desktop zoom entrance reads as a jump on a full-screen
           // surface, so the mobile variant slides up instead.
-          className="mobile-fullscreen w-[min(96vw,28rem)] max-h-[min(var(--radix-popover-content-available-height),40rem)] overflow-y-auto rounded-lg p-0 max-md:data-open:zoom-in-100 max-md:data-open:slide-in-from-bottom-8 max-md:data-closed:zoom-out-100 max-md:data-closed:slide-out-to-bottom-8 max-md:duration-200"
+          className="mobile-fullscreen w-[min(96vw,28rem)] max-h-[min(var(--radix-popover-content-available-height),40rem)] overflow-y-auto rounded-xl p-0 max-md:data-open:zoom-in-100 max-md:data-open:slide-in-from-bottom-8 max-md:data-closed:zoom-out-100 max-md:data-closed:slide-out-to-bottom-8 max-md:duration-200"
           onOpenAutoFocus={(e) => e.preventDefault()}
           onInteractOutside={(e) => {
             if (Date.now() < ignoreOutsideUntilRef.current) {
@@ -511,8 +511,9 @@ export default function EventPreview({
             onOpenChange(false)
           }}
         >
-          <div className="flex items-center justify-end gap-0.5 border-b border-border-secondary px-3 py-2">
-            <div className="ml-auto flex items-center gap-0.5">
+          <div className="flex justify-between items-center p-5">
+            <div className="w-24" />
+            <div className="flex space-x-2 ml-auto">
               {!event.viewOnly && (
                 <Button
                   variant="ghost"
@@ -555,15 +556,15 @@ export default function EventPreview({
             </div>
           </div>
 
-          <div className="flex px-5 pt-4 pb-4">
+          <div className="px-5 pb-5 flex">
             <div
-              className="mr-4 w-1.5 self-stretch rounded-full"
+              className="w-2 self-stretch rounded-full mr-4"
               style={{ backgroundColor: getEventAccentColor(event.color) }}
             />
 
             <div className="flex-1">
               <h2
-                className="mb-1 text-xl font-semibold tracking-tight break-words break-all overflow-hidden [overflow-wrap:anywhere]"
+                className="mb-1 text-2xl font-bold break-words break-all overflow-hidden [overflow-wrap:anywhere]"
                 style={{
                   display: '-webkit-box',
                   WebkitLineClamp: 2,
@@ -572,14 +573,14 @@ export default function EventPreview({
               >
                 {event.title}
               </h2>
-              <p className="text-sm text-muted-foreground">{formatDateRange()}</p>
+              <p className="text-muted-foreground">{formatDateRange()}</p>
             </div>
           </div>
 
-          <div className="space-y-3.5 px-5 pb-5 text-sm">
+          <div className="px-5 pb-5 space-y-4">
             {event.location && event.location.trim() !== '' && (
               <div className="flex items-start">
-                <MapPin className="mt-0.5 mr-2.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                <MapPin className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
                 <div className="flex-1">
                   <p>{event.location}</p>
                 </div>
@@ -588,7 +589,7 @@ export default function EventPreview({
 
             {meeting && (
               <div className="flex items-start">
-                <Video className="mt-0.5 mr-2.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                <Video className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
                 <MeetingLinkControls
                   meeting={meeting}
                   urgent={isJoinUrgent(timing)}
@@ -599,7 +600,7 @@ export default function EventPreview({
 
             {invites.length > 0 && (
               <div className="flex items-start">
-                <Users className="mt-0.5 mr-2.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                <Users className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
                 <div className="min-w-0 flex-1">
                   <div
                     className="flex min-w-0 items-center justify-between gap-2 cursor-pointer"
@@ -645,7 +646,7 @@ export default function EventPreview({
                                 {organizerInfo.name || organizerInfo.email}
                               </span>
                               <span className="ml-1.5 shrink-0">
-                                <Badge variant="secondary" className="text-muted-foreground">
+                                <Badge className="bg-muted text-muted-foreground">
                                   {_t.organizer}
                                 </Badge>
                               </span>
@@ -830,7 +831,7 @@ export default function EventPreview({
 
             {(getCalendarName() || (event.viewOnly && userInvite)) && (
               <div className="flex items-start">
-                <Calendar className="mt-0.5 mr-2.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                <Calendar className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
                 <div className="flex-1">
                   {event.viewOnly && userInvite ? (
                     <Select
@@ -880,7 +881,7 @@ export default function EventPreview({
 
             {recurrenceSummary && (
               <div className="flex items-start">
-                <Repeat className="mt-0.5 mr-2.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                <Repeat className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
                 <div className="flex-1">
                   <p>{recurrenceSummary}</p>
                 </div>
@@ -890,7 +891,7 @@ export default function EventPreview({
             {event.notification !== null &&
               event.notification !== undefined && (
                 <div className="flex items-start">
-                  <Bell className="mt-0.5 mr-2.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                  <Bell className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
                   <div className="flex-1">
                     <p>{formatNotificationTime()}</p>
                     {/* Shown only when it is actually true — the old copy
@@ -906,7 +907,7 @@ export default function EventPreview({
 
             {event.description && event.description.trim() !== '' && (
               <div className="flex items-start">
-                <AlignLeft className="mt-0.5 mr-2.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                <AlignLeft className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
                 <div className="flex-1">
                   <p
                     className="whitespace-pre-wrap break-words break-all overflow-hidden [overflow-wrap:anywhere]"

@@ -485,7 +485,7 @@ export function AiCommandPalette({
       )}
       <Command
         label={t.commandPaletteTitle}
-        className="calendar-ui-text min-h-0 flex-1 rounded-lg! p-2"
+        className="calendar-ui-text min-h-0 flex-1 rounded-xl! p-2"
         shouldFilter={mode === 'palette'}
         filter={filterCommand}
         style={{ '--event-ai-origin': '50% 1.75rem' } as React.CSSProperties}
@@ -744,7 +744,7 @@ export function AiCommandPalette({
                   void chat.sendMessage({ text })
                 }}
               />
-              <div className="relative mx-1 my-2 shrink-0 rounded-lg border border-border-secondary bg-surface-secondary transition-shadow focus-within:border-ring/60 focus-within:ring-2 focus-within:ring-ring/25 dark:bg-surface-tertiary">
+              <div className="relative mx-1 my-2 shrink-0 rounded-lg border bg-muted/30 focus-within:ring-1 focus-within:ring-ring">
                 <Textarea
                   ref={composerRef}
                   aria-label={t.aiAssistantAsk}

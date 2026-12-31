@@ -112,7 +112,7 @@ export default function MobileSidebarDrawer({
         </div>
 
         {/* Bottom tab rail, styled after the settings dialog's section tabs. */}
-        <nav className="grid shrink-0 grid-cols-3 gap-1.5 border-t border-border bg-surface p-1.5">
+        <nav className="flex shrink-0 gap-1 border-t p-2">
           {tabs.map((item) => {
             const active = tab === item.id
             return (
@@ -122,10 +122,10 @@ export default function MobileSidebarDrawer({
                 onClick={() => setTab(active ? 'calendar' : item.id)}
                 aria-pressed={active}
                 className={cn(
-                  'flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors',
+                  'flex flex-1 items-center justify-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors',
                   active
-                    ? 'bg-accent text-foreground'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+                    ? 'bg-accent font-medium text-accent-foreground'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                 )}
               >
                 <span className="shrink-0 [&_svg]:size-4">{item.icon}</span>

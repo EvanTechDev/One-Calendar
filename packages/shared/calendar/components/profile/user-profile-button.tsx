@@ -60,7 +60,7 @@ export default function UserProfileButton({
                   variant={variant}
                   size="icon"
                   className={cn(
-                    'size-8 overflow-hidden p-0',
+                    'rounded-full overflow-hidden h-8 w-8 p-0',
                     className,
                   )}
                 >

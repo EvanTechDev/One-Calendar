@@ -1038,7 +1038,7 @@ ${rawContent.substring(0, 500)}...`)
                     if (file) setSelectedFile(file)
                   }}
                   className={cn(
-                    'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-surface px-4 py-6 text-center transition-colors hover:border-border-primary hover:bg-surface-secondary',
+                    'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-6 text-center transition-colors',
                     dragActive
                       ? 'border-primary bg-primary/5'
                       : 'hover:border-primary/40 hover:bg-accent/40',
@@ -1197,7 +1197,7 @@ ${rawContent.substring(0, 500)}...`)
                       aria-pressed={active}
                       onClick={() => setExportFormat(value)}
                       className={cn(
-                        'flex flex-col items-center gap-1 rounded-lg border border-border-secondary bg-surface px-2 py-3 transition-colors hover:bg-surface-secondary',
+                        'flex flex-col items-center gap-1 rounded-xl border px-2 py-3 transition-colors',
                         active
                           ? 'border-primary bg-primary/[0.06]'
                           : 'text-muted-foreground hover:border-primary/30 hover:bg-accent/40',

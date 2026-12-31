@@ -1565,10 +1565,10 @@ export default function Calendar({
             (select, command palette, menus) is portalled to <body>, so the
             overflow container cannot clip them.
           */}
-          <header className="relative z-40 flex h-14 items-center overflow-x-auto border-b border-border bg-surface px-3">
+          <header className="flex items-center px-4 h-16 border-b relative z-40 bg-background overflow-x-auto">
             {/* Cover strip for the right rail's slice of the header border.
                 The rail has no mobile surface, so neither does this. */}
-            <div className="pointer-events-none absolute right-0 bottom-0 h-px w-14 bg-surface max-md:hidden" />
+            <div className="pointer-events-none absolute right-0 bottom-0 h-px w-14 bg-background max-md:hidden" />
             {/*
               `min-w-0` on the left cluster and `shrink-0` on the controls
               inside it. The header is one fixed-height non-wrapping row, so
@@ -1577,7 +1577,7 @@ export default function Calendar({
               row too, and the long date beside it is the part that should give
               way, not the navigation.
             */}
-            <div className="flex min-w-0 items-center space-x-3 max-md:space-x-1.5">
+            <div className="flex min-w-0 items-center space-x-4 max-md:space-x-2">
               {/*
                 Two mutually exclusive leading buttons: the desktop collapse
                 toggle and the mobile hamburger that opens the drawer
@@ -1636,7 +1636,7 @@ export default function Calendar({
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
-                  <span className="min-w-0 truncate text-base font-medium tracking-tight max-md:text-sm">
+                  <span className="min-w-0 truncate text-lg max-md:text-base">
                     {formatDateDisplay(date)}
                   </span>
                 </>
@@ -1676,7 +1676,7 @@ export default function Calendar({
                     which view they are in. 100px stays the floor so the control
                     does not shrink to the width of "Day".
                   */}
-                    <SelectTrigger className="min-w-[100px] bg-surface-secondary shadow-none hover:bg-surface-tertiary">
+                    <SelectTrigger className="min-w-[100px]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1696,7 +1696,7 @@ export default function Calendar({
                     <Button
                       variant="outline"
                       size="icon"
-                      className="size-8"
+                      className="rounded-full h-8 w-8"
                       aria-label={t.searchEvents}
                       onClick={openSearchPalette}
                     >
@@ -1715,7 +1715,7 @@ export default function Calendar({
                         <Button
                           variant="outline"
                           size="icon"
-                          className="size-8 max-md:hidden"
+                          className="rounded-full h-8 w-8 max-md:hidden"
                           aria-label={t.help}
                         >
                           <CircleHelp className="h-4 w-4" />
@@ -1761,14 +1761,14 @@ export default function Calendar({
                 </DropdownMenu>
                 <UserProfileButton
                   variant="outline"
-                  className="size-8"
+                  className="rounded-full h-8 w-8"
                   onNavigateToView={handleNavigateToView}
                 />
               </TooltipProvider>
             </div>
           </header>
           <div
-            className="relative flex-1 overflow-auto bg-surface-secondary pr-14 max-md:pr-0"
+            className="relative flex-1 overflow-auto pr-14 max-md:pr-0"
             ref={calendarRef}
             aria-busy={isCalendarView(view) && !calendarDataReady}
           >
@@ -1890,7 +1890,7 @@ export default function Calendar({
         {view !== 'analytics' && (
           <Button
             size="icon"
-            className="fixed right-4 bottom-4 z-40 hidden size-12 rounded-full shadow-popover max-md:flex"
+            className="fixed right-4 bottom-4 z-40 hidden size-12 rounded-full shadow-lg max-md:flex"
             aria-label={t.createEvent}
             onClick={() => {
               setSelectedEvent(null)

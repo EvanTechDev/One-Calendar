@@ -306,194 +306,186 @@ export function SidebarBody({
 
   return (
     <TooltipProvider delayDuration={300}>
-      <div className="flex h-full flex-col">
-        {/* Campsite-style sidebar header: a compact brand row plus a single
-            raised action above a hairline divider. */}
-        <div className="flex flex-col gap-2.5 border-b border-border p-3">
-          <div className="flex h-7 items-center gap-2 px-1">
-            {/* Decorative: the heading beside it already names the brand. */}
-            {/* size-6 (24px): the artwork has a gradient plate with padding
-                baked in, so it reads smaller than the bare glyph at the same
-                box. */}
-            <ZentraLogo decorative className="size-6 shrink-0" />
-            {embedded ? (
-              <h2 className="select-none text-[13px] font-semibold tracking-tight">
-                Zentra Calendar
-              </h2>
-            ) : (
-              <h1 className="select-none text-[13px] font-semibold tracking-tight">
-                Zentra Calendar
-              </h1>
-            )}
-          </div>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                className="w-full justify-center gap-1.5"
-                onClick={onCreateEvent}
-                variant="outline"
-              >
-                <Plus className="size-4" />
-                {t.createEvent}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{t.createEvent}</TooltipContent>
-          </Tooltip>
+      <div className="p-4">
+        <div className="mb-3 flex items-center">
+          {/* Decorative: the heading beside it already names the brand. */}
+          {/* size-7 (28px), one step over the 24px it replaced: the artwork has
+              a gradient plate with padding baked in, so it reads smaller than
+              the old bare glyph did at the same box. */}
+          <ZentraLogo decorative className="mr-2 size-7 shrink-0" />
+          {embedded ? (
+            <h2 className="select-none text-lg font-semibold">Zentra Calendar</h2>
+          ) : (
+            <h1 className="select-none text-lg font-semibold">Zentra Calendar</h1>
+          )}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3">
-          <div className="overflow-hidden rounded-lg border border-border-secondary bg-surface shadow-elevated">
-            <Calendar
-              mode="single"
-              selected={localSelectedDate}
-              formatters={{
-                formatCaption: (date) => formatCalendarCaption(date),
-                formatWeekdayName: (date) => weekdayNames[date.getDay()],
-              }}
-              onSelect={(date) => {
-                setLocalSelectedDate(date)
-                if (date) onDateSelect(date)
-              }}
-              className="calendar-display w-full p-2"
-              captionLayout="dropdown"
-            />
-          </div>
+        {/*
+          The hover is overridden too, not just the base. `variant="secondary"`
+          derives its hover from `--secondary` via color-mix, so setting only the
+          background would make the button jump back to the stock gray on hover.
+        */}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              className="mx-auto mb-4 h-10 w-full justify-center bg-cal-create hover:bg-[color-mix(in_oklch,var(--cal-create),var(--foreground)_5%)]"
+              onClick={onCreateEvent}
+              variant="secondary"
+            >
+              {t.createEvent}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{t.createEvent}</TooltipContent>
+        </Tooltip>
 
-          <div className="mt-5 space-y-0.5">
-            <div className="flex items-center justify-between px-1.5 pb-1">
-              <span className="select-none text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                {t.myCalendars}
+        <div className="mt-2">
+          <Calendar
+            mode="single"
+            selected={localSelectedDate}
+            formatters={{
+              formatCaption: (date) => formatCalendarCaption(date),
+              formatWeekdayName: (date) => weekdayNames[date.getDay()],
+            }}
+            onSelect={(date) => {
+              setLocalSelectedDate(date)
+              if (date) onDateSelect(date)
+            }}
+                    className="calendar-display rounded-lg border"
+            captionLayout="dropdown"
+          />
+        </div>
+
+        <div className="mt-8 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="select-none text-sm font-medium">
+              {t.myCalendars}
+            </span>
+          </div>
+          {calendars.map((calendar) => (
+            <div
+              key={calendar.id}
+              className="flex items-center justify-between"
+            >
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  checked={selectedCategoryFilters.includes(calendar.id)}
+                  onCheckedChange={(checked) =>
+                    onCategoryFilterChange?.(calendar.id, checked === true)
+                  }
+                  className="h-4 w-4 rounded-md border-0 data-checked:text-white"
+                  style={{
+                    backgroundColor: getCategoryAccentColor(calendar.color),
+                  }}
+                />
+                <span className="text-sm">{calendar.name}</span>
+              </div>
+              <div className="flex items-center">
+                <DropdownMenu>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7"
+                          aria-label={`${t.more}: ${calendar.name}`}
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {t.more}: {calendar.name}
+                    </TooltipContent>
+                  </Tooltip>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      onClick={() => handleEditClick(calendar.id)}
+                    >
+                      <Edit2 className="mr-2 h-4 w-4" />
+                      {t.edit}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => handleDeleteClick(calendar.id)}
+                      className="text-destructive focus:text-destructive"
+                    >
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      {t.delete}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => handleMoveCategory(calendar.id, 'up')}
+                      disabled={
+                        calendars.findIndex(
+                          (item) => item.id === calendar.id,
+                        ) === 0
+                      }
+                    >
+                      <ArrowUp className="mr-2 h-4 w-4" />
+                      {moveUpText}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => handleMoveCategory(calendar.id, 'down')}
+                      disabled={
+                        calendars.findIndex(
+                          (item) => item.id === calendar.id,
+                        ) ===
+                        calendars.length - 1
+                      }
+                    >
+                      <ArrowDown className="mr-2 h-4 w-4" />
+                      {moveDownText}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </div>
+          ))}
+          {calendars.length > 0 && (
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                checked={selectedCategoryFilters.includes('__uncategorized__')}
+                onCheckedChange={(checked) =>
+                  onCategoryFilterChange?.(
+                    '__uncategorized__',
+                    checked === true,
+                  )
+                }
+                className="h-4 w-4 rounded-md border border-muted-foreground/60"
+              />
+              <span className="text-sm text-muted-foreground">
+                {t.uncategorized}
               </span>
             </div>
-            {calendars.map((calendar) => (
-              <div
-                key={calendar.id}
-                className="group/calendar-row flex h-7.5 items-center justify-between rounded-md px-1.5 transition-colors hover:bg-accent"
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  <Checkbox
-                    checked={selectedCategoryFilters.includes(calendar.id)}
-                    onCheckedChange={(checked) =>
-                      onCategoryFilterChange?.(calendar.id, checked === true)
-                    }
-                    className="h-3.5 w-3.5 rounded-[4px] border-0 shadow-none data-checked:text-white dark:border-0"
-                    style={{
-                      backgroundColor: getCategoryAccentColor(calendar.color),
-                    }}
-                  />
-                  <span className="truncate text-[13px] font-medium">
-                    {calendar.name}
-                  </span>
-                </div>
-                <div className="flex items-center">
-                  <DropdownMenu>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-6 opacity-0 group-hover/calendar-row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
-                            aria-label={`${t.more}: ${calendar.name}`}
-                          >
-                            <MoreHorizontal className="size-3.5" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        {t.more}: {calendar.name}
-                      </TooltipContent>
-                    </Tooltip>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onClick={() => handleEditClick(calendar.id)}
-                      >
-                        <Edit2 className="mr-2 h-4 w-4" />
-                        {t.edit}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => handleDeleteClick(calendar.id)}
-                        className="text-destructive focus:text-destructive"
-                      >
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        {t.delete}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => handleMoveCategory(calendar.id, 'up')}
-                        disabled={
-                          calendars.findIndex(
-                            (item) => item.id === calendar.id,
-                          ) === 0
-                        }
-                      >
-                        <ArrowUp className="mr-2 h-4 w-4" />
-                        {moveUpText}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => handleMoveCategory(calendar.id, 'down')}
-                        disabled={
-                          calendars.findIndex(
-                            (item) => item.id === calendar.id,
-                          ) ===
-                          calendars.length - 1
-                        }
-                      >
-                        <ArrowDown className="mr-2 h-4 w-4" />
-                        {moveDownText}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              </div>
-            ))}
-            {calendars.length > 0 && (
-              <div className="flex h-7.5 items-center gap-2 rounded-md px-1.5 transition-colors hover:bg-accent">
-                <Checkbox
-                  checked={selectedCategoryFilters.includes('__uncategorized__')}
-                  onCheckedChange={(checked) =>
-                    onCategoryFilterChange?.(
-                      '__uncategorized__',
-                      checked === true,
-                    )
-                  }
-                  className="h-3.5 w-3.5"
-                />
-                <span className="text-[13px] font-medium text-muted-foreground">
-                  {t.uncategorized}
-                </span>
-              </div>
-            )}
-            {showAddCategory ? (
-              <div className="flex items-center gap-1.5 pt-1">
-                <Input
-                  value={newCategoryName}
-                  onChange={(e) => setNewCategoryName(e.target.value)}
-                  placeholder={t.categoryName}
-                  className="h-8 flex-1 text-[13px]"
-                />
-                <Button
-                  size="sm"
-                  onClick={addCategory}
-                  disabled={creatingCategory || !newCategoryName.trim()}
-                  aria-busy={creatingCategory}
-                >
-                  {creatingCategory && <Spinner className="size-4" />}
-                  {t.addCategory}
-                </Button>
-              </div>
-            ) : (
+          )}
+          {showAddCategory ? (
+            <div className="flex items-center space-x-2">
+              <Input
+                value={newCategoryName}
+                onChange={(e) => setNewCategoryName(e.target.value)}
+                placeholder={t.categoryName}
+                className="text-sm"
+              />
               <Button
-                variant="ghost"
                 size="sm"
-                className="mt-1 h-7.5 w-full justify-start px-1.5 text-[13px] font-medium text-muted-foreground"
-                onClick={() => setManageCategoriesOpen(true)}
+                onClick={addCategory}
+                disabled={creatingCategory || !newCategoryName.trim()}
+                aria-busy={creatingCategory}
               >
-                <Plus className="mr-1 h-4 w-4" />
-                {t.addNewCalendar}
+                {creatingCategory && <Spinner className="size-4" />}
+                {t.addCategory}
               </Button>
-            )}
-          </div>
+            </div>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full justify-start text-muted-foreground"
+              onClick={() => setManageCategoriesOpen(true)}
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              {t.addNewCalendar}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -682,7 +674,7 @@ export default function Sidebar({
         // the main area (`min-w-0 flex-1`) is the side that gives way.
         // `max-md:hidden`: below the 768px breakpoint the drawer (see
         // MobileSidebarDrawer) is the sidebar's only surface (ADR-0018).
-        'max-md:hidden shrink-0 overflow-y-auto border-r border-border bg-surface transition-all duration-300 ease-in-out',
+        'max-md:hidden shrink-0 border-r bg-background overflow-y-auto transition-all duration-300 ease-in-out',
         isCollapsed ? 'w-0 opacity-0 overflow-hidden' : 'w-[247px] opacity-100',
       )}
       onTransitionEnd={(event) => {

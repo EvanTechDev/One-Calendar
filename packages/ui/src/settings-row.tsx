@@ -26,7 +26,7 @@ export function SettingRow({
         </span>
       ) : null}
       <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-medium">{title}</span>
+        <span className="block text-sm font-medium">{title}</span>
         {description ? (
           <span className="block truncate text-xs text-muted-foreground">
             {description}
@@ -48,7 +48,7 @@ export function SettingsGroup({
   children: ReactNode
 }) {
   return (
-    <div className={cn('divide-y divide-border-secondary rounded-lg border border-border-secondary bg-surface shadow-elevated', className)}>
+    <div className={cn('divide-y rounded-lg border', className)}>
       {children}
     </div>
   )
