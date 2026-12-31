@@ -498,19 +498,37 @@ export default function DayView({
         className="flex-1 grid grid-cols-[var(--wv-gutter,84px)_1fr] overflow-auto select-none"
         ref={scrollContainerRef}
       >
-        <div className="text-sm text-muted-foreground max-md:text-[10px]">
+        <div className="relative text-[11px] tabular-nums text-muted-foreground max-md:text-[10px]">
           {HOURS.map((hour) => (
             <div key={hour} className="h-[60px] relative">
               <span
                 className={cn(
-                  'absolute right-3 max-md:right-1.5',
+                  'absolute right-2 max-md:right-1.5',
                   hour === 0 ? 'top-0' : 'top-0 -translate-y-1/2',
+                  isSameDay(date, today) &&
+                    Math.abs(
+                      hour * 60 - (today.getHours() * 60 + today.getMinutes()),
+                    ) < 12 &&
+                    'invisible',
                 )}
               >
                 {layoutEngine.formatTimeForDisplay(hour, 0)}
               </span>
             </div>
           ))}
+          {isSameDay(date, today) && (
+            <span
+              className="absolute right-1 -translate-y-1/2 rounded-md bg-cal-now px-1 py-px text-[10px] font-semibold text-background"
+              style={{
+                top: `${today.getHours() * 60 + today.getMinutes()}px`,
+              }}
+            >
+              {layoutEngine.formatHourMinute(
+                today.getHours(),
+                today.getMinutes(),
+              )}
+            </span>
+          )}
         </div>
 
         <div

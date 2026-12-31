@@ -355,7 +355,7 @@ export function SidebarBody({
             setLocalSelectedDate(date)
             if (date) onDateSelect(date)
           }}
-          className="calendar-display mx-auto mt-2 w-full max-w-[196px] bg-transparent p-0 text-xs [--cell-size:--spacing(6)] [&_[data-day]]:text-xs [&_tr]:mt-0.5"
+          className="calendar-display mx-auto mt-4 w-full max-w-[196px] bg-transparent p-0 text-xs [--cell-size:--spacing(6)] [&_[data-day]]:text-xs [&_tr]:mt-0.5"
           classNames={{ root: 'w-full' }}
           captionLayout="dropdown"
         />
