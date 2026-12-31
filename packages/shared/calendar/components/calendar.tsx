@@ -870,6 +870,26 @@ export default function Calendar({
     })
   }
 
+  // The visible span of a view, so a date change inside it (Today while
+  // already on today, or creating an event in the week on screen) does not
+  // count as paging.
+  const periodKey = (targetView: ViewType, target: Date) => {
+    if (targetView === 'year') return `${target.getFullYear()}`
+    if (targetView === 'month' || targetView === 'analytics') {
+      return `${target.getFullYear()}-${target.getMonth()}`
+    }
+    let start = new Date(target.getFullYear(), target.getMonth(), target.getDate())
+    if (targetView === 'week') {
+      const offset = (start.getDay() - firstDayOfWeek + 7) % 7
+      start = new Date(
+        start.getFullYear(),
+        start.getMonth(),
+        start.getDate() - offset,
+      )
+    }
+    return `${start.getFullYear()}-${start.getMonth()}-${start.getDate()}`
+  }
+
   // Motion for view switches and paging. Animated in place rather than by
   // remounting, so the grid keeps its scroll position.
   const previousPageRef = useRef({ view, time: date.getTime() })
@@ -878,6 +898,7 @@ export default function Calendar({
   )
   useEffect(() => {
     const previous = previousPageRef.current
+    const previousDate = new Date(previous.time)
     const time = date.getTime()
     previousPageRef.current = { view, time }
     const suppressed = suppressedMotionRef.current
@@ -885,6 +906,12 @@ export default function Calendar({
     if (suppressed?.view === view && suppressed.time === time) return
     const viewChanged = previous.view !== view
     if (!viewChanged && previous.time === time) return
+    if (
+      !viewChanged &&
+      periodKey(view, previousDate) === periodKey(view, date)
+    ) {
+      return
+    }
     const element = calendarRef.current
     if (!element?.animate) return
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
@@ -898,7 +925,7 @@ export default function Calendar({
       ],
       { duration: 420, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
     )
-  }, [view, date])
+  }, [view, date, firstDayOfWeek])
 
   const formatDateDisplay = (date: Date) => {
     if (view === 'year') {
