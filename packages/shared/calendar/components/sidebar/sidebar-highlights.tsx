@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { ArrowUpRight, Plus } from 'lucide-react'
 import { translations, useLanguage } from '@zntr/i18n/calendar'
 import { useCountdowns, useBookmarks } from '../providers/data-provider'
 import {
@@ -10,6 +10,7 @@ import {
 } from '../providers/calendar-context'
 import { useCalendarConnection } from '../connection-boundary'
 import BookmarkPanel from './bookmark-panel'
+import { SidebarSection } from './sidebar-section'
 import { CountdownTool, type CountdownInitial } from './countdown'
 import { getCountdownGlyph } from './countdown-glyphs'
 import {
@@ -21,7 +22,7 @@ import type { CalendarEvent } from '#calendar/lib/calendar-types'
 
 const LIMIT = 3
 
-const headingClass =
+const actionClass =
   'rounded-sm text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none'
 const rowClass =
   'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none'
@@ -77,26 +78,33 @@ export function SidebarHighlights({
 
   return (
     <>
-      <section className="mt-5">
-        <div className="flex h-7 items-center justify-between px-2">
-          <button
-            type="button"
-            className={headingClass}
-            onClick={() => openCountdown()}
-          >
-            {t.countdownTitle}
-          </button>
-          {!readOnly && (
+      <SidebarSection
+        id="countdown"
+        className="mt-3"
+        title={t.countdownTitle}
+        actions={
+          <>
             <button
               type="button"
-              className={headingClass}
-              aria-label={t.countdownAdd}
-              onClick={() => openCountdown('create')}
+              className={actionClass}
+              aria-label={t.countdownTitle}
+              onClick={() => openCountdown()}
             >
-              <Plus className="size-3.5" />
+              <ArrowUpRight className="size-3.5" />
             </button>
-          )}
-        </div>
+            {!readOnly && (
+              <button
+                type="button"
+                className={actionClass}
+                aria-label={t.countdownAdd}
+                onClick={() => openCountdown('create')}
+              >
+                <Plus className="size-3.5" />
+              </button>
+            )}
+          </>
+        }
+      >
         {upcoming.map((countdown) => {
           const Glyph = getCountdownGlyph(countdown.icon ?? 'Clock')
           return (
@@ -141,18 +149,23 @@ export function SidebarHighlights({
             {t.countdownAdd}
           </button>
         )}
-      </section>
+      </SidebarSection>
 
-      <section className="mt-4">
-        <div className="flex h-7 items-center px-2">
+      <SidebarSection
+        id="bookmarks"
+        className="mt-3"
+        title={t.bookmarks}
+        actions={
           <button
             type="button"
-            className={headingClass}
+            className={actionClass}
+            aria-label={t.bookmarks}
             onClick={() => setBookmarksOpen(true)}
           >
-            {t.bookmarks}
+            <ArrowUpRight className="size-3.5" />
           </button>
-        </div>
+        }
+      >
         {latest.map(({ id, event }) => (
           <button
             key={id}
@@ -162,7 +175,7 @@ export function SidebarHighlights({
           >
             <span className="flex size-4 shrink-0 items-center justify-center">
               <span
-                className="h-3 w-[3px] rounded-full"
+                className="h-4 w-[3px]"
                 style={{ backgroundColor: getEventAccentColor(event.color) }}
               />
             </span>
@@ -180,7 +193,7 @@ export function SidebarHighlights({
             {t.noBookmarks}
           </p>
         )}
-      </section>
+      </SidebarSection>
 
       <CountdownTool
         open={countdownOpen}

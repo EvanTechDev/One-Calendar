@@ -41,47 +41,50 @@ export function EventMeetingField({ draft }: EventMeetingFieldProps) {
   }
 
   return (
-    <div className="space-y-2">
-      <Label>{t.videoMeeting}</Label>
-      {meeting ? (
-        <div className="flex items-center gap-2 rounded-md border px-3 py-2">
-          <Video className="size-4 shrink-0 text-muted-foreground" />
-          <MeetingLinkControls
-            meeting={meeting}
-            actions={
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                className="size-7 shrink-0"
-                onClick={confirmRemove}
-                disabled={busy}
-                aria-label={t.removeMeeting}
-              >
-                <X className="size-3.5" />
-              </Button>
-            }
-          />
-        </div>
-      ) : (
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full justify-start"
-          onClick={() => void add()}
-          disabled={busy}
-        >
-          <Video className="size-4 shrink-0" />
-          <span className="truncate">{t.addZentraMeet}</span>
-        </Button>
-      )}
+    <div className="px-3 py-1.5">
+      <div className="flex min-h-8 items-center justify-between gap-3">
+        <Label className="shrink-0 select-none font-normal">
+          {t.videoMeeting}
+        </Label>
+        {meeting ? (
+          <div className="flex min-w-0 flex-1 items-center gap-2 text-right">
+            <MeetingLinkControls
+              meeting={meeting}
+              actions={
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  className="size-7 shrink-0 rounded-full"
+                  onClick={confirmRemove}
+                  disabled={busy}
+                  aria-label={t.removeMeeting}
+                >
+                  <X className="size-3.5" />
+                </Button>
+              }
+            />
+          </div>
+        ) : (
+          <Button
+            type="button"
+            variant="ghost"
+            className="min-w-0 bg-background shadow-xs dark:bg-input/40"
+            onClick={() => void add()}
+            disabled={busy}
+          >
+            <Video className="size-4 shrink-0" />
+            <span className="truncate">{t.addZentraMeet}</span>
+          </Button>
+        )}
+      </div>
       {/*
         Say what the button does. "Add Zentra Meet" alone does not tell a
         first-time organiser that a room is created and its link travels with
         the invitation.
       */}
       {!meeting ? (
-        <p className="select-none text-xs text-muted-foreground">
+        <p className="select-none pb-1 pt-0.5 text-xs text-muted-foreground">
           {t.addZentraMeetHelp}
         </p>
       ) : null}

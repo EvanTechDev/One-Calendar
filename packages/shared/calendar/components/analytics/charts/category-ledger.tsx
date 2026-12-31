@@ -33,7 +33,7 @@ export function CategoryLedger({ data }: CategoryLedgerProps) {
 
   return (
     <div className="space-y-5">
-      <div className="flex h-2.5 w-full gap-px overflow-hidden rounded-full">
+      <div className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full">
         {data.map((row) => (
           <div
             key={row.category}
@@ -47,7 +47,7 @@ export function CategoryLedger({ data }: CategoryLedgerProps) {
       </div>
 
       <div>
-        <div className="grid grid-cols-[1fr_auto_auto_auto] gap-x-6 border-b pb-1.5 text-[11px] uppercase tracking-wide text-muted-foreground">
+        <div className="grid grid-cols-[1fr_auto_auto_auto] gap-x-6 border-b border-border/70 pb-2 text-xs text-muted-foreground">
           <span>{t.analyticsLedgerCategory}</span>
           <span className="w-12 text-right">{t.analyticsCountUnit}</span>
           <span className="w-12 text-right">%</span>
@@ -57,11 +57,11 @@ export function CategoryLedger({ data }: CategoryLedgerProps) {
           {data.map((row) => (
             <div
               key={row.category}
-              className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-6 border-b border-foreground/[0.05] py-2 text-sm last:border-b-0"
+              className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-6 border-b border-border/70 py-2.5 text-sm last:border-b-0"
             >
               <span className="flex min-w-0 items-center gap-2">
                 <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-[3px]"
+                  className="h-3.5 w-[3px] shrink-0"
                   style={{ backgroundColor: row.color }}
                 />
                 <span className="truncate">{row.category}</span>

@@ -19,7 +19,7 @@ import type { ViewConfig } from '#calendar/lib/calendar-types'
 import {
   getEventAccentColor,
   eventFill,
-  eventInk,
+  eventInkStyle,
 } from '#calendar/lib/event-colors'
 import { isTouchInteraction } from '#calendar/lib/mobile-viewport'
 import {
@@ -410,9 +410,9 @@ export default function DayView({
       >
         <div>
           <div
-            className="font-medium leading-tight break-words"
+            className="event-mark font-medium leading-tight break-words"
             style={{
-              color: eventInk(getEventAccentColor(draggingEvent.color)),
+              ...eventInkStyle(getEventAccentColor(draggingEvent.color)),
               // Match the real block: wrap to as many lines as the preview's
               // height allows instead of always truncating to one line.
               display: '-webkit-box',
@@ -649,7 +649,6 @@ export default function DayView({
                   top: `${topPosition}px`,
                 }}
               >
-                <span className="absolute -left-[5px] -top-[6px] h-2.5 w-2.5 rounded-full bg-cal-now" />
               </div>
             )
           })()}

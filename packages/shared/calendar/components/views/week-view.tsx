@@ -28,7 +28,7 @@ import {
 import {
   getEventAccentColor,
   eventFill,
-  eventInk,
+  eventInkStyle,
 } from '#calendar/lib/event-colors'
 import { isTouchInteraction } from '#calendar/lib/mobile-viewport'
 import {
@@ -591,7 +591,7 @@ export default function WeekView({
             width: `calc(${span} / ${weekDays.length} * 100% - ${leftInset + rightInset}px)`,
             height: ALL_DAY_BAR_HEIGHT + 'px',
             backgroundColor: eventFill(accent, isDark),
-            color: eventInk(accent),
+            ...eventInkStyle(accent),
             zIndex: 10 + lane,
           }}
           onMouseDown={(e) => handleEventDragStart(event, e)}
@@ -615,7 +615,7 @@ export default function WeekView({
             }
           }}
         >
-          <div className="truncate">{event.title}</div>
+          <div className="event-mark truncate">{event.title}</div>
         </div>
       )
     })
@@ -648,12 +648,12 @@ export default function WeekView({
           zIndex: 100,
           border: `1.5px dashed ${accent}`,
           backgroundColor: eventFill(accent, isDark),
-          color: eventInk(accent),
+          ...eventInkStyle(accent),
           pointerEvents: 'none',
         }}
       >
         <div
-          className="font-medium leading-tight break-words"
+          className="event-mark font-medium leading-tight break-words"
           style={{
             // Match the real block: wrap to as many lines as the preview's
             // height allows instead of always truncating to one line.
@@ -670,7 +670,7 @@ export default function WeekView({
           {draggingEvent.title}
         </div>
         {dragEventDuration >= 40 && (
-          <div className="text-[11px] tabular-nums opacity-75 truncate">
+          <div className="pl-[3px] text-[11px] tabular-nums opacity-75 truncate">
             {formatHourMinute(dragPreview.hour, dragPreview.minute)} -{' '}
             {formatHourMinute(Math.floor(endMinutes / 60), endMinutes % 60)}
           </div>
@@ -896,7 +896,7 @@ export default function WeekView({
                         top: `${renderStart}px`,
                         height: `${height}px`,
                         backgroundColor: eventFill(accent, isDark),
-                        color: eventInk(accent),
+                        ...eventInkStyle(accent),
                         width,
                         left,
                         // Stay under the current-time line (z-30).
@@ -950,7 +950,7 @@ export default function WeekView({
                         </>
                       )}
                       <div
-                        className="font-medium leading-tight break-words"
+                        className="event-mark font-medium leading-tight break-words"
                         style={{
                           display: '-webkit-box',
                           WebkitBoxOrient: 'vertical',
@@ -965,7 +965,7 @@ export default function WeekView({
                         {event.title}
                       </div>
                       {height >= 40 && (
-                        <div className="text-[11px] tabular-nums opacity-75 truncate max-md:hidden">
+                        <div className="pl-[3px] text-[11px] tabular-nums opacity-75 truncate max-md:hidden">
                           {formatHourMinute(
                             displayStartDate.getHours(),
                             displayStartDate.getMinutes(),
@@ -1064,7 +1064,6 @@ export default function WeekView({
                         top: `${topPosition}px`,
                       }}
                     >
-                      <span className="absolute -left-[5px] -top-[6px] h-2.5 w-2.5 rounded-full bg-cal-now" />
                     </div>
                   )
                 })()}

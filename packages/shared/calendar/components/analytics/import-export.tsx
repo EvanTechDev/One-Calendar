@@ -944,10 +944,12 @@ ${rawContent.substring(0, 500)}...`)
   ]
 
   return (
-    <div className="w-full space-y-6 rounded-lg border p-4">
+    <div className="w-full space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold">{t.importExport}</h2>
+          <h2 className="text-base font-semibold tracking-tight">
+            {t.importExport}
+          </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
             {t.importExportDesc}
           </p>
@@ -964,17 +966,17 @@ ${rawContent.substring(0, 500)}...`)
         </div>
       </div>
 
-      <div className="border-t" />
-
-      <Alert>
+      <Alert className="rounded-xl border-0 bg-muted/50">
         <AlertCircle className="h-4 w-4" />
         <AlertTitle>{t.googleCalendarGuide}</AlertTitle>
         <AlertDescription>{t.googleCalendarGuideText}</AlertDescription>
       </Alert>
 
-      <div className="rounded-lg border p-4">
-        <h3 className="mb-2 font-medium">{t.importExportTips}</h3>
-        <ul className="list-inside list-disc space-y-2 text-sm text-muted-foreground">
+      <div className="space-y-2">
+        <h3 className="text-xs font-medium text-muted-foreground">
+          {t.importExportTips}
+        </h3>
+        <ul className="list-inside list-disc space-y-2 rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">
           <li>{t.tip1}</li>
           <li>{t.tip2}</li>
           <li>{t.tip3}</li>
@@ -1156,7 +1158,7 @@ ${rawContent.substring(0, 500)}...`)
           </Tabs>
 
           {debugInfo && (
-            <div className="mt-4 rounded-md bg-muted p-2">
+            <div className="mt-4 rounded-xl bg-muted/50 p-3">
               <h4 className="font-medium mb-1">{t.debugInfo}</h4>
               <pre className="text-xs overflow-auto max-h-40 whitespace-pre-wrap">
                 {debugInfo}

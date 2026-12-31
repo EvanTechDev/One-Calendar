@@ -13,7 +13,7 @@ import { translations } from '@zntr/i18n/calendar'
 import {
   getEventAccentColor,
   eventFill,
-  eventInk,
+  eventInkStyle,
 } from '#calendar/lib/event-colors'
 
 const ContextMenu = ({ children }: { children: React.ReactNode }) => (
@@ -229,9 +229,9 @@ export function EventRenderer({
           )}
           <div>
             <div
-              className="font-medium leading-tight break-words"
+              className="event-mark font-medium leading-tight break-words"
               style={{
-                color: eventInk(getEventAccentColor(event.color)),
+                ...eventInkStyle(getEventAccentColor(event.color)),
                 display: '-webkit-box',
                 WebkitBoxOrient: 'vertical',
                 WebkitLineClamp: Math.max(1, Math.floor((height - 8) / 16)),
@@ -243,8 +243,8 @@ export function EventRenderer({
             </div>
             {showTime && height >= 40 && (
               <div
-                className="text-xs truncate"
-                style={{ color: eventInk(getEventAccentColor(event.color)) }}
+                className="truncate pl-[3px] text-xs"
+                style={eventInkStyle(getEventAccentColor(event.color))}
               >
                 {layoutEngine.formatHourMinute(
                   displayStartDate.getHours(),
@@ -404,8 +404,8 @@ export function AllDayEventRenderer({
           onClick={handleClick}
         >
           <div
-            className="truncate px-1 font-medium"
-            style={{ color: eventInk(getEventAccentColor(event.color)) }}
+            className="event-mark truncate pr-1 pl-[9px] font-medium"
+            style={eventInkStyle(getEventAccentColor(event.color))}
           >
             {event.title}
           </div>

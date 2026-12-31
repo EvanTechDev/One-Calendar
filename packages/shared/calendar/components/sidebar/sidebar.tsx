@@ -62,6 +62,7 @@ import {
 
 import type { CalendarEvent, ViewType } from '#calendar/lib/calendar-types'
 import { SidebarHighlights } from './sidebar-highlights'
+import { SidebarSection } from './sidebar-section'
 import {
   getCategoryAccentColor,
   PALETTE_COLOR_OPTIONS,
@@ -319,15 +320,15 @@ export function SidebarBody({
   return (
     <TooltipProvider delayDuration={300}>
       <div className="px-2 pb-4">
-        <div className="flex h-14 items-center gap-2 px-2">
+        <div className="mb-3 flex items-center px-2 pt-4">
           {/* Decorative: the heading beside it already names the brand. */}
-          <ZentraLogo decorative className="size-6 shrink-0" />
+          <ZentraLogo decorative className="mr-2 size-7 shrink-0" />
           {embedded ? (
-            <h2 className="select-none text-sm font-semibold tracking-tight">
+            <h2 className="select-none text-lg font-semibold">
               Zentra Calendar
             </h2>
           ) : (
-            <h1 className="select-none text-sm font-semibold tracking-tight">
+            <h1 className="select-none text-lg font-semibold">
               Zentra Calendar
             </h1>
           )}
@@ -335,11 +336,10 @@ export function SidebarBody({
 
         <div className="px-1">
           <Button
-            className="h-9 w-full justify-start gap-2 rounded-lg px-3 shadow-xs"
+            className="h-9 w-full justify-center rounded-lg shadow-xs"
             onClick={onCreateEvent}
             variant="outline"
           >
-            <Plus className="size-4" />
             {t.createEvent}
           </Button>
         </div>
@@ -355,16 +355,16 @@ export function SidebarBody({
             setLocalSelectedDate(date)
             if (date) onDateSelect(date)
           }}
-          className="calendar-display mt-3 w-full bg-transparent px-1 py-0"
+          className="calendar-display mx-auto mt-2 w-full max-w-[196px] bg-transparent p-0 text-xs [--cell-size:--spacing(6)] [&_[data-day]]:text-xs [&_tr]:mt-0.5"
           classNames={{ root: 'w-full' }}
           captionLayout="dropdown"
         />
 
-        <section className="mt-5">
-          <div className="flex h-7 items-center justify-between px-2">
-            <span className="select-none text-xs font-medium text-muted-foreground">
-              {t.myCalendars}
-            </span>
+        <SidebarSection
+          id="calendars"
+          className="mt-4"
+          title={t.myCalendars}
+          actions={
             <button
               type="button"
               className="rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
@@ -373,7 +373,8 @@ export function SidebarBody({
             >
               <Plus className="size-3.5" />
             </button>
-          </div>
+          }
+        >
           {calendars.map((calendar) => (
             <div
               key={calendar.id}
@@ -487,7 +488,7 @@ export function SidebarBody({
               </Button>
             </div>
           )}
-        </section>
+        </SidebarSection>
 
         {highlights}
       </div>

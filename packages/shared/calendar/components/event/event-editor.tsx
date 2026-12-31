@@ -35,7 +35,7 @@ import {
 } from '@zntr/ui/alert-dialog'
 import { RadioGroup, RadioGroupItem } from '@zntr/ui/radio-group'
 import { addDays, format, getHours, getMinutes, set } from 'date-fns'
-import { Calendar as CalendarIcon, Clock, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { translations } from '@zntr/i18n/calendar'
 import { useCalendar } from '#calendar/components/providers/calendar-context'
 import { requestNotificationPermission } from '#calendar/lib/notifications'
@@ -57,6 +57,7 @@ import {
   CALENDAR_COLOR_TO_EVENT_COLOR,
   EVENT_BG_TO_ACCENT,
   getCategoryAccentColor,
+  getEventAccentColor,
 } from '#calendar/lib/event-colors'
 import {
   describeRecurrence,
@@ -100,6 +101,23 @@ const NO_REMINDER = 'none'
 
 /** Reminder values the select offers directly; anything else is "custom". */
 const PRESET_REMINDER_MINUTES = [0, 5, 15, 30, 60]
+
+/** An inset list: rows share one rounded surface, split by hairlines. */
+const GROUP = 'divide-y divide-border/70 rounded-xl bg-muted/50'
+const ROW = 'flex min-h-11 items-center justify-between gap-3 px-3 py-1.5'
+const ROW_LABEL = 'shrink-0 select-none font-normal'
+/** Borderless controls, so the row is the field. */
+const ROW_INPUT =
+  'min-w-0 flex-1 border-0 bg-transparent px-1 text-right focus-visible:ring-2 dark:bg-transparent'
+const ROW_SELECT =
+  'min-w-0 border-0 bg-transparent px-2 hover:bg-background/70 dark:bg-transparent'
+const PILL =
+  'h-8 border-0 bg-background px-2.5 font-normal tabular-nums shadow-xs dark:bg-input/40'
+const CHECK = 'size-5 rounded-full'
+
+/** Two or three exclusive choices drawn as one segmented control. */
+const SEGMENT =
+  'h-7 min-w-0 rounded-md px-2 text-xs aria-pressed:bg-background aria-pressed:shadow-xs dark:aria-pressed:bg-input/60'
 
 interface EventEditorProps {
   open: boolean
@@ -1408,14 +1426,14 @@ export default function EventEditor({
       <Popover open={isOpen} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
-            variant="outline"
+            variant="ghost"
             className={cn(
-              'w-auto justify-start text-left font-normal',
-              hasError && 'border-red-500 text-red-500',
+              PILL,
+              'w-auto',
+              hasError && 'text-red-500 ring-1 ring-red-500',
               !displayTime && 'text-muted-foreground',
             )}
           >
-            <Clock className="mr-2 h-4 w-4 shrink-0" />
             <span className="truncate">{displayTime || t.selectTime}</span>
           </Button>
         </PopoverTrigger>
@@ -1510,7 +1528,7 @@ export default function EventEditor({
               // full-screen overlay (ADR-0019); the rule lives in globals.css.
               // There the desktop zoom entrance reads as a jump on a
               // full-screen surface, so the mobile variant slides up instead.
-              'mobile-fullscreen flex w-[min(96vw,28rem)] max-h-[min(var(--radix-popover-content-available-height),40rem)] flex-col rounded-xl p-0 max-md:data-open:zoom-in-100 max-md:data-open:slide-in-from-bottom-8 max-md:data-closed:zoom-out-100 max-md:data-closed:slide-out-to-bottom-8 max-md:duration-200',
+              'mobile-fullscreen flex w-[min(96vw,28rem)] max-h-[min(var(--radix-popover-content-available-height),40rem)] flex-col rounded-lg p-0 max-md:data-open:zoom-in-100 max-md:data-open:slide-in-from-bottom-8 max-md:data-closed:zoom-out-100 max-md:data-closed:slide-out-to-bottom-8 max-md:duration-200',
               replacesPreview && 'data-open:animate-none',
               'event-ai-glow relative',
             )}
@@ -1529,23 +1547,23 @@ export default function EventEditor({
             {isAiParsing && (
               <div aria-hidden="true" className="event-ai-splash" />
             )}
-            <div className="flex shrink-0 items-center justify-between px-5 pt-4 pb-2">
-              <h2 className="select-none text-lg font-semibold">
+            <div className="flex shrink-0 items-center justify-between px-4 pt-3">
+              <h2 className="select-none px-1 text-sm font-medium text-muted-foreground">
                 {event ? t.update : t.createEvent}
               </h2>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 -mr-1"
+                className="size-8 rounded-full"
                 aria-label={t.cancel}
                 onClick={() => onOpenChange(false)}
               >
                 <X className="h-4 w-4" />
               </Button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
-              <div className="min-w-0 space-y-4 pb-2">
+            <div className="min-h-0 flex-1 overflow-y-auto px-4">
+              <div className="min-w-0 space-y-3">
                 {/*
                 The title field lives OUTSIDE the <form> below, and that is
                 the fix for "Enter in the title jumps to the next input".
@@ -1567,9 +1585,16 @@ export default function EventEditor({
                 disabled fieldset below would blur it — either one hands
                 focus to the next control.
                 */}
-                <div className="space-y-2">
-                  <Label htmlFor="title">{t.title}</Label>
-                  <div className="relative">
+                <div className="flex items-center gap-2.5 border-b border-border/70 px-1 pb-1">
+                  <Label htmlFor="title" className="sr-only">
+                    {t.title}
+                  </Label>
+                  <span
+                    aria-hidden
+                    className="w-[3px] shrink-0 self-stretch"
+                    style={{ backgroundColor: getEventAccentColor(color) }}
+                  />
+                  <div className="relative min-w-0 flex-1">
                     <Input
                       id="title"
                       value={title}
@@ -1578,10 +1603,13 @@ export default function EventEditor({
                       readOnly={isAiParsing}
                       aria-busy={isAiParsing}
                       placeholder={
-                        AI_ENABLED && !event ? t.aiQuickCreateHint : undefined
+                        AI_ENABLED && !event ? t.aiQuickCreateHint : t.title
                       }
                       className={cn(
-                        AI_ENABLED && !event && (title.trim() ? 'pr-44' : 'pr-10'),
+                        'h-12 rounded-none border-0 bg-transparent px-0 text-2xl font-semibold tracking-tight placeholder:text-base placeholder:font-normal placeholder:tracking-normal focus-visible:ring-0 md:text-2xl dark:bg-transparent',
+                        AI_ENABLED &&
+                          !event &&
+                          (title.trim() ? 'pr-44' : 'pr-10'),
                         isAiParsing && 'event-ai-title',
                       )}
                     />
@@ -1638,171 +1666,158 @@ export default function EventEditor({
                 >
                   <fieldset
                     disabled={isAiParsing}
-                    className="min-w-0 space-y-4"
+                    className="min-w-0 space-y-3"
                   >
-                    <div className="flex items-center space-x-2">
-                        <>
-                          <Checkbox
-                            id="all-day"
-                            checked={isAllDay}
-                            onCheckedChange={(checked) => {
-                              const isChecked = checked as boolean
-                              setIsAllDay(isChecked)
+                    <div className={GROUP}>
+                      <div className={ROW}>
+                        <Label htmlFor="all-day" className={ROW_LABEL}>
+                          {t.allDay}
+                        </Label>
+                        <Checkbox
+                          id="all-day"
+                          className={CHECK}
+                          checked={isAllDay}
+                          onCheckedChange={(checked) => {
+                            const isChecked = checked as boolean
+                            setIsAllDay(isChecked)
 
-                              if (isChecked) {
-                                setStartTime({
-                                  hours: '00',
-                                  minutes: '00',
-                                  rawInput: '00:00',
-                                  isCustomInput: false,
-                                })
+                            if (isChecked) {
+                              setStartTime({
+                                hours: '00',
+                                minutes: '00',
+                                rawInput: '00:00',
+                                isCustomInput: false,
+                              })
 
+                              setEndTime({
+                                hours: '23',
+                                minutes: '59',
+                                rawInput: '23:59',
+                                isCustomInput: false,
+                              })
+                            }
+                          }}
+                        />
+                      </div>
+                      <div className={ROW}>
+                        <Label className={ROW_LABEL}>{t.startTime}</Label>
+                        <div className="flex flex-wrap justify-end gap-1.5">
+                          <Popover
+                            open={startDateOpen}
+                            onOpenChange={setStartDateOpen}
+                          >
+                            <PopoverTrigger asChild>
+                              <Button variant="ghost" className={PILL}>
+                                {format(startDate, 'yyyy-MM-dd')}
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent
+                              className="w-auto p-0"
+                              align="start"
+                            >
+                              <Calendar
+                                mode="single"
+                                selected={startDate}
+                                onSelect={(date) => {
+                                  if (date) {
+                                    handleStartDateChange(date)
+                                    setStartDateOpen(false)
+                                  }
+                                }}
+                              />
+                            </PopoverContent>
+                          </Popover>
+                          {!isAllDay &&
+                            renderTimeSelector(
+                              startTime,
+                              handleStartTimeChange,
+                              handleStartTimeInput,
+                              startTimeOpen,
+                              setStartTimeOpen,
+                              startTimeError,
+                            )}
+                        </div>
+                      </div>
+                      <div className={ROW}>
+                        <Label className={ROW_LABEL}>{t.endTime}</Label>
+                        <div className="flex flex-wrap justify-end gap-1.5">
+                          <Popover
+                            open={endDateOpen}
+                            onOpenChange={setEndDateOpen}
+                          >
+                            <PopoverTrigger asChild>
+                              <Button variant="ghost" className={PILL}>
+                                {format(endDate, 'yyyy-MM-dd')}
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent
+                              className="w-auto p-0"
+                              align="start"
+                            >
+                              <Calendar
+                                mode="single"
+                                selected={endDate}
+                                onSelect={(date) => {
+                                  if (date) {
+                                    setEndDate(date)
+                                    setEndDateOpen(false)
+
+                                    const fullStartDate = getFullStartDate()
+                                    const possibleEndDate = combineDateTime(
+                                      date,
+                                      endTime,
+                                    )
+
+                                    if (possibleEndDate < fullStartDate) {
+                                      setEndTimeError(true)
+                                    } else {
+                                      setEndTimeError(false)
+                                    }
+                                  }
+                                }}
+                                disabled={(date) => date < startDate}
+                              />
+                            </PopoverContent>
+                          </Popover>
+                          {!isAllDay &&
+                            renderTimeSelector(
+                              endTime,
+                              (hours, minutes) => {
                                 setEndTime({
-                                  hours: '23',
-                                  minutes: '59',
-                                  rawInput: '23:59',
+                                  hours,
+                                  minutes,
+                                  rawInput: `${hours}:${minutes}`,
                                   isCustomInput: false,
                                 })
-                              }
-                            }}
-                          />
-                          <Label htmlFor="all-day">{t.allDay}</Label>
-                        </>
+
+                                const fullStartDate = getFullStartDate()
+                                const possibleEndDate = set(new Date(endDate), {
+                                  hours: parseInt(hours, 10),
+                                  minutes: parseInt(minutes, 10),
+                                  seconds: 0,
+                                })
+
+                                setEndTimeError(possibleEndDate < fullStartDate)
+                              },
+                              handleEndTimeInput,
+                              endTimeOpen,
+                              setEndTimeOpen,
+                              endTimeError,
+                            )}
+                        </div>
+                      </div>
+                      {endTimeError && !isAllDay && (
+                        <p className="px-3 py-2 text-xs text-red-500">
+                          {t.endTimeError}
+                        </p>
+                      )}
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label>{t.startTime}</Label>
-                          <div className="flex flex-col space-y-2">
-                            <Popover
-                              open={startDateOpen}
-                              onOpenChange={setStartDateOpen}
-                            >
-                              <PopoverTrigger asChild>
-                                <Button
-                                  variant="outline"
-                                  className="w-full justify-start text-left font-normal"
-                                >
-                                  <CalendarIcon className="mr-2 h-4 w-4" />
-                                  {format(startDate, 'yyyy-MM-dd')}
-                                </Button>
-                              </PopoverTrigger>
-                              <PopoverContent
-                                className="w-auto p-0"
-                                align="start"
-                              >
-                                <Calendar
-                                  mode="single"
-                                  selected={startDate}
-                                  onSelect={(date) => {
-                                    if (date) {
-                                      handleStartDateChange(date)
-                                      setStartDateOpen(false)
-                                    }
-                                  }}
-                                />
-                              </PopoverContent>
-                            </Popover>
-
-                            {!isAllDay &&
-                              renderTimeSelector(
-                                startTime,
-                                handleStartTimeChange,
-                                handleStartTimeInput,
-                                startTimeOpen,
-                                setStartTimeOpen,
-                                startTimeError,
-                              )}
-                          </div>
-                        </div>
-
-                        <div className="space-y-2">
-                          <Label>{t.endTime}</Label>
-                          <div className="flex flex-col space-y-2">
-                            <Popover
-                              open={endDateOpen}
-                              onOpenChange={setEndDateOpen}
-                            >
-                              <PopoverTrigger asChild>
-                                <Button
-                                  variant="outline"
-                                  className="w-full justify-start text-left font-normal"
-                                >
-                                  <CalendarIcon className="mr-2 h-4 w-4" />
-                                  {format(endDate, 'yyyy-MM-dd')}
-                                </Button>
-                              </PopoverTrigger>
-                              <PopoverContent
-                                className="w-auto p-0"
-                                align="start"
-                              >
-                                <Calendar
-                                  mode="single"
-                                  selected={endDate}
-                                  onSelect={(date) => {
-                                    if (date) {
-                                      setEndDate(date)
-                                      setEndDateOpen(false)
-
-                                      const fullStartDate = getFullStartDate()
-                                      const possibleEndDate = combineDateTime(
-                                        date,
-                                        endTime,
-                                      )
-
-                                      if (possibleEndDate < fullStartDate) {
-                                        setEndTimeError(true)
-                                      } else {
-                                        setEndTimeError(false)
-                                      }
-                                    }
-                                  }}
-                                  disabled={(date) => date < startDate}
-                                />
-                              </PopoverContent>
-                            </Popover>
-
-                            {!isAllDay &&
-                              renderTimeSelector(
-                                endTime,
-                                (hours, minutes) => {
-                                  setEndTime({
-                                    hours,
-                                    minutes,
-                                    rawInput: `${hours}:${minutes}`,
-                                    isCustomInput: false,
-                                  })
-
-                                  const fullStartDate = getFullStartDate()
-                                  const possibleEndDate = set(
-                                    new Date(endDate),
-                                    {
-                                      hours: parseInt(hours, 10),
-                                      minutes: parseInt(minutes, 10),
-                                      seconds: 0,
-                                    },
-                                  )
-
-                                  setEndTimeError(
-                                    possibleEndDate < fullStartDate,
-                                  )
-                                },
-                                handleEndTimeInput,
-                                endTimeOpen,
-                                setEndTimeOpen,
-                                endTimeError,
-                              )}
-                          </div>
-                          {endTimeError && !isAllDay && (
-                            <p className="text-xs text-red-500">
-                              {t.endTimeError}
-                            </p>
-                          )}
-                        </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="calendar">{t.calendar}</Label>
+                    <div className={GROUP}>
+                      <div className={ROW}>
+                        <Label htmlFor="calendar" className={ROW_LABEL}>
+                          {t.calendar}
+                        </Label>
                         <Select
                           value={calendarSelectValue}
                           onValueChange={(value) => {
@@ -1812,14 +1827,14 @@ export default function EventEditor({
                             }
                           }}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="calendar" className={ROW_SELECT}>
                             <SelectValue placeholder={t.selectCalendar} />
                           </SelectTrigger>
                           <SelectContent>
                             {calendars.length > 0 && (
                               <SelectItem value="__uncategorized__">
                                 <div className="flex items-center">
-                                  <div className="w-4 h-4 rounded-full mr-2 border border-muted-foreground/50" />
+                                  <div className="size-2.5 rounded-full mr-2 border border-muted-foreground/50" />
                                   {t.uncategorized}
                                 </div>
                               </SelectItem>
@@ -1828,7 +1843,7 @@ export default function EventEditor({
                               <SelectItem key={calendar.id} value={calendar.id}>
                                 <div className="flex items-center">
                                   <div
-                                    className="w-4 h-4 rounded-full mr-2"
+                                    className="size-2.5 rounded-full mr-2"
                                     style={{
                                       backgroundColor: getCategoryAccentColor(
                                         calendar.color,
@@ -1841,88 +1856,101 @@ export default function EventEditor({
                             ))}
                           </SelectContent>
                         </Select>
+                      </div>
+                      <div className={cn(ROW, 'flex-wrap')}>
+                        <Label className={ROW_LABEL}>{t.color}</Label>
+                        <RadioGroup
+                          value={color}
+                          onValueChange={setColor}
+                          aria-label={t.color}
+                          disabled={isAiParsing}
+                          className="flex flex-wrap items-center gap-2.5 py-1"
+                        >
+                          {EVENT_COLOR_OPTIONS.map((option) => (
+                            <RadioGroupItem
+                              key={option.value}
+                              value={option.value}
+                              aria-label={t[option.labelKey]}
+                              title={t[option.labelKey]}
+                              className="size-5 border-0 text-white shadow-none ring-offset-2 ring-offset-background data-checked:text-white data-checked:ring-2 data-checked:ring-foreground/40"
+                              style={{
+                                backgroundColor:
+                                  EVENT_BG_TO_ACCENT[option.value],
+                              }}
+                            />
+                          ))}
+                        </RadioGroup>
+                      </div>
                     </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="color">{t.color}</Label>
-                        <Select value={color} onValueChange={setColor}>
-                          <SelectTrigger>
-                            <SelectValue placeholder={t.selectColor} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {EVENT_COLOR_OPTIONS.map((option) => (
-                              <SelectItem
-                                key={option.value}
-                                value={option.value}
-                              >
-                                <div className="flex items-center">
-                                  <div
-                                    className={cn('w-4 h-4 rounded-full mr-2')}
-                                    style={{
-                                      backgroundColor:
-                                        EVENT_BG_TO_ACCENT[option.value],
-                                    }}
-                                  />
-                                  {t[option.labelKey]}
-                                </div>
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="location">{t.location}</Label>
+                    <div className={GROUP}>
+                      <div className={ROW}>
+                        <Label htmlFor="location" className={ROW_LABEL}>
+                          {t.location}
+                        </Label>
                         <Input
                           id="location"
                           value={location}
                           onChange={(e) => setLocation(e.target.value)}
+                          className={ROW_INPUT}
                         />
+                      </div>
+
+                      <EventMeetingField draft={meetingDraft} />
+
+                      <div>
+                        <div className={ROW}>
+                          <Label htmlFor="participants" className={ROW_LABEL}>
+                            {t.participants}
+                          </Label>
+                          <Input
+                            id="participants"
+                            value={participants}
+                            onChange={(e) => {
+                              setParticipants(e.target.value)
+                              if (participantError) setParticipantError('')
+                            }}
+                            placeholder={t.participantsPlaceholder}
+                            className={ROW_INPUT}
+                          />
+                        </div>
+                        {participantError && (
+                          <p className="px-3 pb-2 text-xs text-destructive">
+                            {participantError}
+                          </p>
+                        )}
+                      </div>
                     </div>
 
-                    <EventMeetingField draft={meetingDraft} />
-
-                    <div className="space-y-2">
-                      <Label htmlFor="participants">{t.participants}</Label>
-                      <Input
-                        id="participants"
-                        value={participants}
-                        onChange={(e) => {
-                          setParticipants(e.target.value)
-                          if (participantError) setParticipantError('')
-                        }}
-                        placeholder={t.participantsPlaceholder}
-                      />
-                      {participantError && (
-                        <p className="text-xs text-destructive">
-                          {participantError}
-                        </p>
-                      )}
-                    </div>
-
-                    <section aria-label={t.repeatRule} className="space-y-4">
+                    <section
+                      aria-label={t.repeatRule}
+                      className={cn(GROUP, 'empty:hidden')}
+                    >
                       {(!event || !isRecurringEvent) && (
-                        <div className="flex items-center space-x-2">
-                            <>
-                              <Checkbox
-                                id="repeat"
-                                checked={recurrenceEnabled}
-                                onCheckedChange={(checked) => {
-                                  const enabled = checked as boolean
-                                  setRecurrenceEnabled(enabled)
-                                  if (enabled) {
-                                    setRecWeeklyDays([weekdayOfDate(startDate)])
-                                  }
-                                }}
-                              />
-                              <Label htmlFor="repeat">{t.repeatLabel}</Label>
-                            </>
+                        <div className={ROW}>
+                          <Label htmlFor="repeat" className={ROW_LABEL}>
+                            {t.repeatLabel}
+                          </Label>
+                          <Checkbox
+                            id="repeat"
+                            className={CHECK}
+                            checked={recurrenceEnabled}
+                            onCheckedChange={(checked) => {
+                              const enabled = checked as boolean
+                              setRecurrenceEnabled(enabled)
+                              if (enabled) {
+                                setRecWeeklyDays([weekdayOfDate(startDate)])
+                              }
+                            }}
+                          />
                         </div>
                       )}
 
                       {event && isRecurringEvent && (
-                        <div className="space-y-2">
-                          <Label htmlFor="edit-scope">{t.repeatScope}</Label>
+                        <div className={ROW}>
+                          <Label htmlFor="edit-scope" className={ROW_LABEL}>
+                            {t.repeatScope}
+                          </Label>
                           <Select
                             value={applyTo}
                             onValueChange={(value) =>
@@ -1931,7 +1959,10 @@ export default function EventEditor({
                               )
                             }
                           >
-                            <SelectTrigger id="edit-scope">
+                            <SelectTrigger
+                              id="edit-scope"
+                              className={ROW_SELECT}
+                            >
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -1951,72 +1982,75 @@ export default function EventEditor({
                       )}
 
                       {recurrenceEnabled &&
-                        (event === null || applyTo !== 'single') &&
-                        (
-                          <div className="space-y-4">
-                            <div className="grid grid-cols-2 gap-3">
-                              <div className="space-y-2">
-                                <Label htmlFor="repeat-frequency">
-                                  {t.repeatLabel}
-                                </Label>
-                                <Select
-                                  value={recFreq}
-                                  onValueChange={(value) =>
-                                    setRecFreq(
-                                      value as
-                                        | 'DAILY'
-                                        | 'WEEKLY'
-                                        | 'MONTHLY'
-                                        | 'YEARLY',
-                                    )
-                                  }
+                        (event === null || applyTo !== 'single') && (
+                          <div className="divide-y divide-border/70">
+                            <div className={ROW}>
+                              <Label
+                                htmlFor="repeat-frequency"
+                                className={ROW_LABEL}
+                              >
+                                {t.repeatLabel}
+                              </Label>
+                              <Select
+                                value={recFreq}
+                                onValueChange={(value) =>
+                                  setRecFreq(
+                                    value as
+                                      | 'DAILY'
+                                      | 'WEEKLY'
+                                      | 'MONTHLY'
+                                      | 'YEARLY',
+                                  )
+                                }
+                              >
+                                <SelectTrigger
+                                  id="repeat-frequency"
+                                  className={ROW_SELECT}
                                 >
-                                  <SelectTrigger
-                                    id="repeat-frequency"
-                                    className="w-full"
-                                  >
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="DAILY">
-                                      {t.repeatFrequencyDaily}
-                                    </SelectItem>
-                                    <SelectItem value="WEEKLY">
-                                      {t.repeatFrequencyWeekly}
-                                    </SelectItem>
-                                    <SelectItem value="MONTHLY">
-                                      {t.repeatFrequencyMonthly}
-                                    </SelectItem>
-                                    <SelectItem value="YEARLY">
-                                      {t.repeatFrequencyYearly}
-                                    </SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                              <div className="space-y-2">
-                                <Label htmlFor="repeat-interval">
-                                  {t.repeatEveryIntervalHint}
-                                </Label>
-                                <Input
-                                  id="repeat-interval"
-                                  type="number"
-                                  min={1}
-                                  value={recInterval}
-                                  onChange={(e) =>
-                                    setRecInterval(
-                                      Math.max(
-                                        1,
-                                        parseInt(e.target.value, 10) || 1,
-                                      ),
-                                    )
-                                  }
-                                  className="tabular-nums"
-                                />
-                              </div>
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="DAILY">
+                                    {t.repeatFrequencyDaily}
+                                  </SelectItem>
+                                  <SelectItem value="WEEKLY">
+                                    {t.repeatFrequencyWeekly}
+                                  </SelectItem>
+                                  <SelectItem value="MONTHLY">
+                                    {t.repeatFrequencyMonthly}
+                                  </SelectItem>
+                                  <SelectItem value="YEARLY">
+                                    {t.repeatFrequencyYearly}
+                                  </SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div className={ROW}>
+                              <Label
+                                htmlFor="repeat-interval"
+                                className="min-w-0 font-normal"
+                              >
+                                {t.repeatEveryIntervalHint}
+                              </Label>
+                              <Input
+                                id="repeat-interval"
+                                type="number"
+                                min={1}
+                                value={recInterval}
+                                onChange={(e) =>
+                                  setRecInterval(
+                                    Math.max(
+                                      1,
+                                      parseInt(e.target.value, 10) || 1,
+                                    ),
+                                  )
+                                }
+                                className={cn(PILL, 'w-16 text-center')}
+                              />
                             </div>
 
                             {recFreq === 'WEEKLY' && (
-                              <div className="grid grid-cols-7 gap-1">
+                              <div className="grid grid-cols-7 gap-1 px-2 py-2">
                                 {WEEKDAY_ORDER.map((d) => {
                                   const selected = recWeeklyDays.includes(d)
                                   return (
@@ -2024,8 +2058,8 @@ export default function EventEditor({
                                       key={d}
                                       type="button"
                                       size="sm"
-                                      className="min-w-0 px-0 text-xs"
-                                      variant={selected ? 'default' : 'outline'}
+                                      className="h-8 min-w-0 rounded-full px-0 text-xs"
+                                      variant={selected ? 'default' : 'ghost'}
                                       aria-pressed={selected}
                                       onClick={() =>
                                         setRecWeeklyDays((prev) =>
@@ -2045,16 +2079,13 @@ export default function EventEditor({
                             )}
 
                             {recFreq === 'MONTHLY' && (
-                              <div className="space-y-2">
-                                <div className="grid grid-cols-2 gap-2">
+                              <div className="flex flex-col items-center gap-2 px-3 py-2">
+                                <div className="grid w-full grid-cols-2 gap-0.5 rounded-lg bg-muted p-0.5">
                                   <Button
                                     type="button"
                                     size="sm"
-                                    variant={
-                                      recMonthlyMode === 'day'
-                                        ? 'default'
-                                        : 'outline'
-                                    }
+                                    variant="ghost"
+                                    className={SEGMENT}
                                     onClick={() => setRecMonthlyMode('day')}
                                     aria-pressed={recMonthlyMode === 'day'}
                                   >
@@ -2063,11 +2094,8 @@ export default function EventEditor({
                                   <Button
                                     type="button"
                                     size="sm"
-                                    variant={
-                                      recMonthlyMode === 'weekday'
-                                        ? 'default'
-                                        : 'outline'
-                                    }
+                                    variant="ghost"
+                                    className={SEGMENT}
                                     onClick={() => setRecMonthlyMode('weekday')}
                                     aria-pressed={recMonthlyMode === 'weekday'}
                                   >
@@ -2091,7 +2119,7 @@ export default function EventEditor({
                                         ),
                                       )
                                     }
-                                    className="w-20"
+                                    className={cn(PILL, 'w-20 text-center')}
                                   />
                                 ) : (
                                   <div className="flex gap-2">
@@ -2101,7 +2129,9 @@ export default function EventEditor({
                                         setRecMonthlyWeek(parseInt(v, 10))
                                       }
                                     >
-                                      <SelectTrigger className="w-[110px]">
+                                      <SelectTrigger
+                                        className={cn(PILL, 'w-[110px]')}
+                                      >
                                         <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
@@ -2121,7 +2151,9 @@ export default function EventEditor({
                                       value={recMonthlyWeekday}
                                       onValueChange={setRecMonthlyWeekday}
                                     >
-                                      <SelectTrigger className="w-[110px]">
+                                      <SelectTrigger
+                                        className={cn(PILL, 'w-[110px]')}
+                                      >
                                         <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
@@ -2138,14 +2170,16 @@ export default function EventEditor({
                             )}
 
                             {recFreq === 'YEARLY' && (
-                              <div className="flex gap-2">
+                              <div className="flex justify-center gap-2 px-3 py-2">
                                 <Select
                                   value={String(recYearlyMonth)}
                                   onValueChange={(v) =>
                                     setRecYearlyMonth(parseInt(v, 10))
                                   }
                                 >
-                                  <SelectTrigger className="w-[130px]">
+                                  <SelectTrigger
+                                    className={cn(PILL, 'w-[130px]')}
+                                  >
                                     <SelectValue />
                                   </SelectTrigger>
                                   <SelectContent>
@@ -2178,14 +2212,16 @@ export default function EventEditor({
                                       ),
                                     )
                                   }
-                                  className="w-20"
+                                  className={cn(PILL, 'w-20 text-center')}
                                 />
                               </div>
                             )}
 
-                            <div className="space-y-2">
-                              <Label htmlFor="repeat-end">{t.repeatEnds}</Label>
-                              <div className="flex flex-wrap items-center gap-2">
+                            <div className={cn(ROW, 'flex-wrap')}>
+                              <Label htmlFor="repeat-end" className={ROW_LABEL}>
+                                {t.repeatEnds}
+                              </Label>
+                              <div className="flex flex-wrap items-center justify-end gap-2">
                                 <Select
                                   value={recEndMode}
                                   onValueChange={(value) =>
@@ -2194,7 +2230,10 @@ export default function EventEditor({
                                     )
                                   }
                                 >
-                                  <SelectTrigger id="repeat-end">
+                                  <SelectTrigger
+                                    id="repeat-end"
+                                    className={ROW_SELECT}
+                                  >
                                     <SelectValue />
                                   </SelectTrigger>
                                   <SelectContent>
@@ -2226,7 +2265,7 @@ export default function EventEditor({
                                           ),
                                         )
                                       }
-                                      className="w-20"
+                                      className={cn(PILL, 'w-16 text-center')}
                                     />
                                     <span className="text-sm text-muted-foreground">
                                       {t.repeatOccurrencesSuffix}
@@ -2238,10 +2277,9 @@ export default function EventEditor({
                                     <PopoverTrigger asChild>
                                       <Button
                                         type="button"
-                                        variant="outline"
-                                        className="justify-start text-left font-normal"
+                                        variant="ghost"
+                                        className={PILL}
                                       >
-                                        <CalendarIcon className="mr-2 h-4 w-4" />
                                         {recUntil.toLocaleDateString(
                                           languageCode,
                                           {
@@ -2270,7 +2308,7 @@ export default function EventEditor({
                             </div>
 
                             {rulePreview && (
-                              <p className="text-xs leading-relaxed text-muted-foreground">
+                              <p className="px-3 py-2 text-xs leading-relaxed text-muted-foreground">
                                 {rulePreview}
                               </p>
                             )}
@@ -2281,100 +2319,119 @@ export default function EventEditor({
                         isRecurringEvent &&
                         event &&
                         applyTo === 'single' && (
-                          <p className="text-xs leading-relaxed text-muted-foreground">
+                          <p className="px-3 py-2 text-xs leading-relaxed text-muted-foreground">
                             {describeRecurrence(seriesRule, languageCode)}
                           </p>
                         )}
                     </section>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="notification">{t.notification}</Label>
-                      <Select
-                        value={notification}
-                        onValueChange={handleNotificationChange}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder={t.selectNotification} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value={NO_REMINDER}>
-                            {t.noReminder}
-                          </SelectItem>
-                          <SelectItem value="0">{t.atEventTime}</SelectItem>
-                          <SelectItem value="5">
-                            {t.minutesBefore.replace('{minutes}', '5')}
-                          </SelectItem>
-                          <SelectItem value="15">
-                            {t.minutesBefore.replace('{minutes}', '15')}
-                          </SelectItem>
-                          <SelectItem value="30">
-                            {t.minutesBefore.replace('{minutes}', '30')}
-                          </SelectItem>
-                          <SelectItem value="60">
-                            {t.hourBefore.replace('{hours}', '1')}
-                          </SelectItem>
-                          <SelectItem value="custom">{t.customTime}</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+                    <div className={GROUP}>
+                      <div className={ROW}>
+                        <Label htmlFor="notification" className={ROW_LABEL}>
+                          {t.notification}
+                        </Label>
+                        <Select
+                          value={notification}
+                          onValueChange={handleNotificationChange}
+                        >
+                          <SelectTrigger
+                            id="notification"
+                            className={ROW_SELECT}
+                          >
+                            <SelectValue placeholder={t.selectNotification} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value={NO_REMINDER}>
+                              {t.noReminder}
+                            </SelectItem>
+                            <SelectItem value="0">{t.atEventTime}</SelectItem>
+                            <SelectItem value="5">
+                              {t.minutesBefore.replace('{minutes}', '5')}
+                            </SelectItem>
+                            <SelectItem value="15">
+                              {t.minutesBefore.replace('{minutes}', '15')}
+                            </SelectItem>
+                            <SelectItem value="30">
+                              {t.minutesBefore.replace('{minutes}', '30')}
+                            </SelectItem>
+                            <SelectItem value="60">
+                              {t.hourBefore.replace('{hours}', '1')}
+                            </SelectItem>
+                            <SelectItem value="custom">
+                              {t.customTime}
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
 
-                    {/*
+                      {notification === 'custom' && (
+                        <div className={ROW}>
+                          <Label
+                            htmlFor="custom-notification-time"
+                            className="min-w-0 font-normal"
+                          >
+                            {t.customTimeMinutes}
+                          </Label>
+                          <Input
+                            id="custom-notification-time"
+                            type="number"
+                            min="1"
+                            value={customNotificationTime}
+                            onChange={(e) =>
+                              setCustomNotificationTime(e.target.value)
+                            }
+                            required
+                            className={cn(PILL, 'w-20 text-center')}
+                          />
+                        </div>
+                      )}
+
+                      {/*
               Disabled with no reminder selected: an email reminder needs a
               reminder time to be sent at. See ADR-0010.
             */}
-                    <div className="flex items-center space-x-2">
-                      <Checkbox
-                        id="email-reminder"
-                        checked={emailReminder}
-                        disabled={notification === NO_REMINDER}
-                        onCheckedChange={(checked) =>
-                          setEmailReminder(checked as boolean)
-                        }
-                      />
-                      <Label
-                        htmlFor="email-reminder"
-                        className={
-                          notification === NO_REMINDER
-                            ? 'text-muted-foreground'
-                            : ''
-                        }
-                      >
-                        {t.emailReminder}
-                      </Label>
-                    </div>
-
-                    {notification === 'custom' && (
-                      <div className="space-y-2">
-                        <Label htmlFor="custom-notification-time">
-                          {t.customTimeMinutes}
+                      <div className={ROW}>
+                        <Label
+                          htmlFor="email-reminder"
+                          className={cn(
+                            'font-normal',
+                            notification === NO_REMINDER &&
+                              'text-muted-foreground',
+                          )}
+                        >
+                          {t.emailReminder}
                         </Label>
-                        <Input
-                          id="custom-notification-time"
-                          type="number"
-                          min="1"
-                          value={customNotificationTime}
-                          onChange={(e) =>
-                            setCustomNotificationTime(e.target.value)
+                        <Checkbox
+                          id="email-reminder"
+                          className={CHECK}
+                          checked={emailReminder}
+                          disabled={notification === NO_REMINDER}
+                          onCheckedChange={(checked) =>
+                            setEmailReminder(checked as boolean)
                           }
-                          required
                         />
                       </div>
-                    )}
-
-                    <div className="space-y-2">
-                      <Label htmlFor="description">{t.description}</Label>
-                        <Textarea
-                          id="description"
-                          value={description}
-                          onChange={(e) => setDescription(e.target.value)}
-                        />
                     </div>
 
-                    <div className="flex justify-end gap-2">
+                    <div className={GROUP}>
+                      <Label htmlFor="description" className="sr-only">
+                        {t.description}
+                      </Label>
+                      <Textarea
+                        id="description"
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        placeholder={t.description}
+                        className="min-h-20 rounded-xl border-0 bg-transparent px-3 py-2.5 focus-visible:ring-2 dark:bg-transparent"
+                      />
+                    </div>
+
+                    <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap justify-end gap-2 border-t border-border/70 bg-popover px-4 py-3">
                       {event && (
                         <Button
                           type="button"
                           variant="destructive"
+                          className="mr-auto"
                           disabled={readOnly}
                           onClick={() => {
                             onEventDelete(
@@ -2389,12 +2446,16 @@ export default function EventEditor({
                       )}
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="ghost"
                         onClick={() => onOpenChange(false)}
                       >
                         {t.cancel}
                       </Button>
-                      <Button type="submit" disabled={readOnly}>
+                      <Button
+                        type="submit"
+                        className="min-w-20"
+                        disabled={readOnly}
+                      >
                         {event ? t.update : t.save}
                       </Button>
                     </div>

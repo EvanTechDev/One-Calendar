@@ -132,7 +132,7 @@ export function YearHeatmapChart({ data }: YearHeatmapChartProps) {
                     return (
                       <div
                         key={key}
-                        className={`h-3 w-3 rounded-sm transition-colors hover:ring-1 hover:ring-ring ${
+                        className={`h-3 w-3 rounded-[3px] transition-colors hover:ring-1 hover:ring-ring ${
                           isCurrentYear
                             ? intensityClasses[getLevel(count)]
                             : 'bg-transparent'
@@ -152,11 +152,11 @@ export function YearHeatmapChart({ data }: YearHeatmapChartProps) {
         </div>
       </div>
 
-      <div className="mt-3 flex items-center text-xs text-muted-foreground">
+      <div className="mt-3 flex items-center justify-end text-xs text-muted-foreground">
         <span className="mr-2">{t.less}</span>
         <div className="flex gap-1">
           {intensityClasses.map((cls) => (
-            <div key={cls} className={`h-3 w-3 rounded-sm ${cls}`} />
+            <div key={cls} className={`h-3 w-3 rounded-[3px] ${cls}`} />
           ))}
         </div>
         <span className="ml-2">{t.more}</span>

@@ -50,10 +50,15 @@ export default function AnalyticsView({
   return (
     <div className="mx-auto max-w-5xl select-none space-y-8 p-4 md:p-8">
       <div className="flex items-center justify-between">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
+        <h1 className="font-heading text-3xl font-semibold tracking-tight">
           {t.analytics}
         </h1>
-        <Button variant="ghost" size="sm" onClick={() => onBackToCalendar?.()}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-muted-foreground"
+          onClick={() => onBackToCalendar?.()}
+        >
           <ArrowLeft className="mr-2 h-4 w-4" />
           {t.back}
         </Button>

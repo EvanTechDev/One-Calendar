@@ -870,6 +870,30 @@ export default function Calendar({
     })
   }
 
+  // Motion for view switches and paging. Animated in place rather than by
+  // remounting, so the grid keeps its scroll position.
+  const previousPageRef = useRef({ view, time: date.getTime() })
+  useEffect(() => {
+    const previous = previousPageRef.current
+    const time = date.getTime()
+    previousPageRef.current = { view, time }
+    const viewChanged = previous.view !== view
+    if (!viewChanged && previous.time === time) return
+    const element = calendarRef.current
+    if (!element?.animate) return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const from = viewChanged
+      ? 'scale(0.975)'
+      : `translateX(${time > previous.time ? 32 : -32}px)`
+    element.animate(
+      [
+        { opacity: 0, transform: from },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 420, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+    )
+  }, [view, date])
+
   const formatDateDisplay = (date: Date) => {
     if (view === 'year') {
       return date.getFullYear().toString()

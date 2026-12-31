@@ -30,7 +30,7 @@ import { getHorizontalPopoverPlacement } from '@zntr/shared/calendar/lib/popover
 import { useScrollLock } from '#calendar/hooks/use-scroll-lock'
 import {
   eventFill,
-  eventInk,
+  eventInkStyle,
   getEventAccentColor,
 } from '#calendar/lib/event-colors'
 
@@ -356,8 +356,8 @@ export default function YearView({
                       }}
                     >
                       <div
-                        style={{ color: eventInk(getEventAccentColor(event.color)) }}
-                        className="truncate"
+                        style={eventInkStyle(getEventAccentColor(event.color))}
+                        className="event-mark truncate"
                       >
                         {event.title || t.unnamedEvent}
                       </div>
@@ -425,8 +425,8 @@ export default function YearView({
                     }}
                   >
                     <div
-                      style={{ color: eventInk(getEventAccentColor(event.color)) }}
-                      className="truncate"
+                      style={eventInkStyle(getEventAccentColor(event.color))}
+                      className="event-mark truncate"
                     >
                       {event.title || t.unnamedEvent}
                     </div>

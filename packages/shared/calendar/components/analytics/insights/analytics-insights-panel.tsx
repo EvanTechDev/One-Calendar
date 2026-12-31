@@ -33,12 +33,6 @@ const fill = (
 const formatHour = (hour: number): string =>
   `${String(hour).padStart(2, '0')}:00`
 
-const SEVERITY_ACCENT: Record<InsightSeverity, string> = {
-  warning: 'border-l-amber-500/70',
-  info: 'border-l-foreground/20',
-  positive: 'border-l-emerald-500/70',
-}
-
 const SEVERITY_ICON: Record<InsightSeverity, string> = {
   warning: 'text-amber-600 dark:text-amber-400',
   info: 'text-muted-foreground',
@@ -169,20 +163,17 @@ export function AnalyticsInsightsPanel({
   }
 
   return (
-    <div className="grid select-text gap-x-6 gap-y-2 lg:grid-cols-2">
+    <div className="grid select-text gap-x-8 gap-y-3 rounded-xl bg-muted/50 p-4 lg:grid-cols-2">
       {insights.map((insight, index) => {
         const { icon: Icon, text } = render(insight)
         return (
           <div
             key={`${insight.type}-${index}`}
-            className={cn(
-              'flex items-start gap-2.5 border-l-2 py-1 pl-3',
-              SEVERITY_ACCENT[insight.severity],
-            )}
+            className="flex items-start gap-2.5"
           >
             <Icon
               className={cn(
-                'mt-0.5 h-3.5 w-3.5 shrink-0',
+                'mt-[0.2rem] h-3.5 w-3.5 shrink-0',
                 SEVERITY_ICON[insight.severity],
               )}
             />

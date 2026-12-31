@@ -100,7 +100,7 @@ function RhythmStrip({ rhythm }: { rhythm: RhythmDay[] }) {
             >
               <div
                 className={cn(
-                  'w-full rounded-[2px] transition-colors',
+                  'w-full rounded-t-[3px] transition-colors',
                   day.count === 0
                     ? 'bg-foreground/10 group-hover:bg-foreground/20'
                     : // `cal-accent` rather than `primary`: the bars are the

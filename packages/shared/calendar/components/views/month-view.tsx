@@ -17,7 +17,7 @@ import { cn } from '@zntr/utils'
 import {
   getEventAccentColor,
   eventFill,
-  eventInk,
+  eventInkStyle,
 } from '#calendar/lib/event-colors'
 import { isMobileViewport } from '#calendar/lib/mobile-viewport'
 import { isChildOverlayInteraction } from '#calendar/lib/popover-nesting'
@@ -488,10 +488,8 @@ export default function MonthView({
                           }}
                         >
                           <div
-                            className="truncate px-1 font-medium"
-                            style={{
-                              color: eventInk(getEventAccentColor(event.color)),
-                            }}
+                            className="event-mark truncate pr-1 pl-[9px] font-medium"
+                            style={eventInkStyle(getEventAccentColor(event.color))}
                           >
                             {event.title}
                           </div>
@@ -555,8 +553,8 @@ export default function MonthView({
                     }}
                   >
                     <div
-                      className="truncate px-1 font-medium"
-                      style={{ color: eventInk(getEventAccentColor(event.color)) }}
+                      className="event-mark truncate pr-1 pl-[9px] font-medium"
+                      style={eventInkStyle(getEventAccentColor(event.color))}
                     >
                       {event.title}
                     </div>
@@ -644,10 +642,8 @@ export default function MonthView({
                     }}
                   >
                     <div
-                      className="truncate"
-                      style={{
-                        color: eventInk(getEventAccentColor(event.color)),
-                      }}
+                      className="event-mark truncate"
+                      style={eventInkStyle(getEventAccentColor(event.color))}
                     >
                       {event.title}
                     </div>
@@ -700,10 +696,8 @@ export default function MonthView({
                   }}
                 >
                   <div
-                    className="truncate"
-                    style={{
-                      color: eventInk(getEventAccentColor(event.color)),
-                    }}
+                    className="event-mark truncate"
+                    style={eventInkStyle(getEventAccentColor(event.color))}
                   >
                     {event.title}
                   </div>

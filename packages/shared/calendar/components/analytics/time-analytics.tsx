@@ -28,7 +28,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@zntr/ui/select'
-import { Card, CardContent, CardHeader, CardTitle } from '@zntr/ui/card'
 import { YearHeatmapChart } from './charts/year-heatmap-chart'
 import { WeekPunchCard } from './charts/week-punch-card'
 import {
@@ -47,12 +46,10 @@ interface TimeAnalyticsProps {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
+    <section className="space-y-4 border-t border-border/70 pt-5">
+      <h2 className="text-xs font-medium text-muted-foreground">{title}</h2>
+      {children}
+    </section>
   )
 }
 
@@ -222,7 +219,7 @@ export default function TimeAnalyticsComponent({
   }, [normalizedEvents, now])
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex items-center justify-between gap-4">
         <span className="text-sm text-muted-foreground tabular-nums max-md:min-w-0 max-md:truncate">
           {dayKeyOf(dateRange.start)} {t.analyticsTo} {dayKeyOf(dateRange.end)}
@@ -231,7 +228,7 @@ export default function TimeAnalyticsComponent({
           value={preset}
           onValueChange={(value) => setPreset(value as AnalyticsRangePreset)}
         >
-          <SelectTrigger className="w-[160px]">
+          <SelectTrigger className="w-[160px] rounded-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -242,11 +239,7 @@ export default function TimeAnalyticsComponent({
         </Select>
       </div>
 
-      <Card>
-        <CardContent>
-          <AnalyticsHero comparison={comparison} rhythm={rhythm} />
-        </CardContent>
-      </Card>
+      <AnalyticsHero comparison={comparison} rhythm={rhythm} />
 
       <Section title={t.analyticsInsightsTitle}>
         <AnalyticsInsightsPanel
@@ -255,7 +248,7 @@ export default function TimeAnalyticsComponent({
         />
       </Section>
 
-      <div className="space-y-6">
+      <div className="space-y-8">
         <Section title={t.analyticsSectionWeek}>
           <WeekPunchCard distribution={distribution} />
         </Section>

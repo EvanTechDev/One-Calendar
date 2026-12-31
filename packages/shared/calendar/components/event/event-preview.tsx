@@ -59,6 +59,7 @@ import { useCalendarHost, useCalendarRequest } from '@zntr/shared/calendar/host'
 import { describeRecurrence } from '#calendar/lib/recurrence/engine'
 import {
   TAILWIND_BG_TO_HEX,
+  eventFill,
   getEventAccentColor,
 } from '#calendar/lib/event-colors'
 import { childOverlayProps } from '#calendar/lib/popover-nesting'
@@ -232,6 +233,11 @@ export default function EventPreview({
 
   if (!event || !open) return null
 
+  const isDark =
+    typeof document !== 'undefined' &&
+    document.documentElement.classList.contains('dark')
+  const accent = getEventAccentColor(event.color)
+
   const getCalendarName = () => {
     if (!event) return ''
     const calendar = calendars.find((cal) => cal.id === event.calendarId)
@@ -250,7 +256,8 @@ export default function EventPreview({
     const dateFormat = 'yyyy-MM-dd HH:mm'
     const startFormatted = format(startDate, dateFormat, { locale })
     const endFormatted = format(endDate, dateFormat, { locale })
-    return `${startFormatted} – ${endFormatted}`
+    // A newline rather than two elements: the range stays one text node.
+    return `${startFormatted} –\n${endFormatted}`
   }
 
   const formatNotificationTime = () => {
@@ -511,28 +518,30 @@ export default function EventPreview({
             onOpenChange(false)
           }}
         >
-          <div className="flex justify-between items-center p-5">
-            <div className="w-24" />
-            <div className="flex space-x-2 ml-auto">
+          <div
+            className="px-5 pt-3 pb-4"
+            style={{ backgroundColor: eventFill(accent, isDark) }}
+          >
+            <div className="-mr-2 flex justify-end gap-0.5">
               {!event.viewOnly && (
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => onEdit()}
-                  className="h-8 w-8"
+                  className="size-8 rounded-full"
                 >
-                  <Edit2 className="h-5 w-5" />
+                  <Edit2 className="size-4" />
                 </Button>
               )}
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={toggleBookmark}
-                className="h-8 w-8"
+                className="size-8 rounded-full"
               >
                 <Bookmark
                   className={cn(
-                    'h-5 w-5',
+                    'size-4',
                     isBookmarked ? 'fill-blue-500 text-blue-500' : '',
                   )}
                 />
@@ -541,55 +550,57 @@ export default function EventPreview({
                 variant="ghost"
                 size="icon"
                 onClick={handleDeleteClick}
-                className="h-8 w-8"
+                className="size-8 rounded-full"
               >
-                <Trash2 className="h-5 w-5" />
+                <Trash2 className="size-4" />
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => onOpenChange(false)}
-                className="h-8 w-8 ml-2"
+                className="size-8 rounded-full"
               >
-                <X className="h-5 w-5" />
+                <X className="size-4" />
               </Button>
             </div>
-          </div>
 
-          <div className="px-5 pb-5 flex">
-            <div
-              className="w-2 self-stretch rounded-full mr-4"
-              style={{ backgroundColor: getEventAccentColor(event.color) }}
-            />
-
-            <div className="flex-1">
-              <h2
-                className="mb-1 text-2xl font-bold break-words break-all overflow-hidden [overflow-wrap:anywhere]"
-                style={{
-                  display: '-webkit-box',
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: 'vertical',
-                }}
-              >
-                {event.title}
-              </h2>
-              <p className="text-muted-foreground">{formatDateRange()}</p>
+            <div className="mt-2 flex gap-3">
+              <span
+                aria-hidden
+                className="w-[3px] shrink-0 self-stretch"
+                style={{ backgroundColor: accent }}
+              />
+              <div className="min-w-0 flex-1">
+                <h2
+                  className="text-2xl leading-8 font-semibold tracking-tight break-words break-all overflow-hidden [overflow-wrap:anywhere]"
+                  style={{
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                  }}
+                >
+                  {event.title}
+                </h2>
+                <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed tabular-nums text-foreground/70">
+                  {formatDateRange()}
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="px-5 pb-5 space-y-4">
+          <div className="space-y-3 px-5 py-4 text-sm empty:hidden">
             {event.location && event.location.trim() !== '' && (
               <div className="flex items-start">
-                <MapPin className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
-                <div className="flex-1">
-                  <p>{event.location}</p>
+                <MapPin className="mr-3 mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                <div className="min-w-0 flex-1">
+                  <p className="break-words">{event.location}</p>
                 </div>
               </div>
             )}
 
             {meeting && (
               <div className="flex items-start">
-                <Video className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
+                <Video className="mr-3 mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 <MeetingLinkControls
                   meeting={meeting}
                   urgent={isJoinUrgent(timing)}
@@ -600,7 +611,7 @@ export default function EventPreview({
 
             {invites.length > 0 && (
               <div className="flex items-start">
-                <Users className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
+                <Users className="mr-3 mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 <div className="min-w-0 flex-1">
                   <div
                     className="flex min-w-0 items-center justify-between gap-2 cursor-pointer"
@@ -831,7 +842,7 @@ export default function EventPreview({
 
             {(getCalendarName() || (event.viewOnly && userInvite)) && (
               <div className="flex items-start">
-                <Calendar className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
+                <Calendar className="mr-3 mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 <div className="flex-1">
                   {event.viewOnly && userInvite ? (
                     <Select
@@ -881,7 +892,7 @@ export default function EventPreview({
 
             {recurrenceSummary && (
               <div className="flex items-start">
-                <Repeat className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
+                <Repeat className="mr-3 mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 <div className="flex-1">
                   <p>{recurrenceSummary}</p>
                 </div>
@@ -891,7 +902,7 @@ export default function EventPreview({
             {event.notification !== null &&
               event.notification !== undefined && (
                 <div className="flex items-start">
-                  <Bell className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
+                  <Bell className="mr-3 mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   <div className="flex-1">
                     <p>{formatNotificationTime()}</p>
                     {/* Shown only when it is actually true — the old copy
@@ -907,7 +918,7 @@ export default function EventPreview({
 
             {event.description && event.description.trim() !== '' && (
               <div className="flex items-start">
-                <AlignLeft className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
+                <AlignLeft className="mr-3 mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 <div className="flex-1">
                   <p
                     className="whitespace-pre-wrap break-words break-all overflow-hidden [overflow-wrap:anywhere]"

@@ -1014,3 +1014,97 @@ html {
     animation: none;
   }
 }
+
+/* The event's colour bar. It is placed against the event block (the nearest
+   positioned ancestor), not the title, so it runs the block's full height. */
+@layer components {
+  .event-mark {
+    padding-left: 3px;
+  }
+
+  .event-mark::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background: var(--event-accent, currentColor);
+  }
+
+  /* A span carried over from the previous week has no leading edge. */
+  .rounded-l-none .event-mark::before {
+    display: none;
+  }
+}
+
+/* Motion: a fast start with a long, soft settle. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    [data-slot='popover-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='select-content'],
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content'],
+    [data-slot='sheet-content']
+  ) {
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  :is(
+    [data-slot='popover-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='select-content'],
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content']
+  )[data-state='open'] {
+    animation-duration: 420ms;
+    --tw-enter-scale: 0.88;
+    --tw-enter-opacity: 0;
+  }
+
+  :is(
+    [data-slot='popover-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='select-content'],
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content']
+  )[data-state='closed'] {
+    animation-duration: 180ms;
+    --tw-exit-scale: 0.94;
+  }
+
+  [data-slot='sheet-content'][data-state='open'] {
+    animation-duration: 500ms;
+  }
+
+  [data-slot='sheet-content'][data-side='right'] {
+    --tw-enter-translate-x: 100%;
+    --tw-exit-translate-x: 100%;
+  }
+
+  [data-slot='sheet-content'][data-side='left'] {
+    --tw-enter-translate-x: -100%;
+    --tw-exit-translate-x: -100%;
+  }
+
+  [data-slot='sheet-content'][data-side='bottom'] {
+    --tw-enter-translate-y: 100%;
+    --tw-exit-translate-y: 100%;
+  }
+
+  :is(button, [data-event-id]):active:not(:disabled) {
+    scale: 0.97;
+  }
+}
+
+/* Layered so a control's own `transition-*` utility still wins. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    button,
+    [data-event-id] {
+      transition: scale 200ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+  }
+}

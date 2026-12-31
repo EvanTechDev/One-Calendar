@@ -131,23 +131,25 @@ export default function BuildInfoCard({ language }: BuildInfoCardProps) {
   }
 
   return (
-    <div className="rounded-lg border p-4 space-y-3">
-      <h2 className="text-base font-semibold">{t.buildInfoTitle}</h2>
-      <div className="space-y-3 text-sm">
-        <div className="flex items-center justify-between gap-4">
+    <div className="space-y-2">
+      <h2 className="text-xs font-medium text-muted-foreground">
+        {t.buildInfoTitle}
+      </h2>
+      <div className="divide-y divide-border/70 rounded-xl bg-muted/50 px-4 text-sm">
+        <div className="flex items-center justify-between gap-4 py-2.5">
           <span className="text-muted-foreground">{t.buildInfoVersion}</span>
-          <span className="font-mono">{APP_VERSION}</span>
+          <span className="font-mono tabular-nums">{APP_VERSION}</span>
         </div>
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4 py-2.5">
           <span className="text-muted-foreground">{t.buildInfoCommit}</span>
-          <span className="font-mono">{COMMIT_HASH}</span>
+          <span className="font-mono tabular-nums">{COMMIT_HASH}</span>
         </div>
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4 py-2.5">
           <span className="text-muted-foreground">{t.buildInfoDeployment}</span>
-          <span>{t.buildInfoDeployedAgo.replace('{time}', deployedAgo)}</span>
+          <span className="tabular-nums">{t.buildInfoDeployedAgo.replace('{time}', deployedAgo)}</span>
         </div>
         {hasUpdate ? (
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 py-2.5">
             <span className="text-muted-foreground">
               {t.buildInfoUpdateAvailable}
             </span>

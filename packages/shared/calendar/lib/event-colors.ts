@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 /**
 
 
@@ -361,3 +362,8 @@ export const eventFill = (accent: string, isDark: boolean) =>
 /** Text on an `eventFill` surface. */
 export const eventInk = (accent: string) =>
   `color-mix(in oklab, ${accent} 60%, var(--foreground))`
+
+/** Ink colour for a tinted event, plus the accent its `.event-mark` uses. */
+export function eventInkStyle(accent: string) {
+  return { color: eventInk(accent), '--event-accent': accent } as CSSProperties
+}
