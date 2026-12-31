@@ -873,10 +873,16 @@ export default function Calendar({
   // Motion for view switches and paging. Animated in place rather than by
   // remounting, so the grid keeps its scroll position.
   const previousPageRef = useRef({ view, time: date.getTime() })
+  const suppressedMotionRef = useRef<{ view: ViewType; time: number } | null>(
+    null,
+  )
   useEffect(() => {
     const previous = previousPageRef.current
     const time = date.getTime()
     previousPageRef.current = { view, time }
+    const suppressed = suppressedMotionRef.current
+    suppressedMotionRef.current = null
+    if (suppressed?.view === view && suppressed.time === time) return
     const viewChanged = previous.view !== view
     if (!viewChanged && previous.time === time) return
     const element = calendarRef.current
@@ -1302,6 +1308,22 @@ export default function Calendar({
     // selection box and the created event are visible.
     if (!isCalendarView(view)) {
       setView(isCalendarView(defaultView) ? defaultView : 'week')
+    }
+
+    // The editor has its own entrance; sliding the grid underneath it as well
+    // reads as two animations for one action. Skip the paging/view motion for
+    // the state change this handler is about to make.
+    const targetView = !isCalendarView(view)
+      ? isCalendarView(defaultView)
+        ? defaultView
+        : 'week'
+      : view
+    const targetTime =
+      endTime === undefined
+        ? toCalendarDate(startTime, timezone).getTime()
+        : date.getTime()
+    if (targetView !== view || targetTime !== date.getTime()) {
+      suppressedMotionRef.current = { view: targetView, time: targetTime }
     }
 
     setSelectedEvent(null)
