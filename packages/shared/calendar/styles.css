@@ -1079,6 +1079,34 @@ html {
     animation-duration: 500ms;
   }
 
+  /* Menus should feel instant: short, snappy, no long settle. */
+  :is(
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='select-content']
+  ) {
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+    transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  :is(
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='select-content']
+  )[data-state='open'] {
+    animation-duration: 160ms;
+    --tw-enter-scale: 0.96;
+  }
+
+  :is(
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='select-content']
+  )[data-state='closed'] {
+    animation-duration: 110ms;
+    --tw-exit-scale: 0.97;
+  }
+
   [data-slot='sheet-content'][data-side='right'] {
     --tw-enter-translate-x: 100%;
     --tw-exit-translate-x: 100%;

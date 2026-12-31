@@ -679,7 +679,7 @@ export default function Sidebar({
         // the main area (`min-w-0 flex-1`) is the side that gives way.
         // `max-md:hidden`: below the 768px breakpoint the drawer (see
         // MobileSidebarDrawer) is the sidebar's only surface (ADR-0018).
-        'max-md:hidden shrink-0 overflow-hidden border-r bg-background transition-[width,border-color] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
+        'max-md:hidden shrink-0 overflow-hidden border-r bg-background transition-[width] duration-[460ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-[width]',
         isCollapsed
           ? 'w-0 border-transparent'
           : 'w-[247px] border-border/70',
@@ -704,9 +704,9 @@ export default function Sidebar({
         aria-hidden={isCollapsed || undefined}
         inert={isCollapsed || undefined}
         className={cn(
-          'h-full w-[247px] overflow-y-auto transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
+          'h-full w-[247px] overflow-y-auto [transform:translateZ(0)] will-change-transform transition-[transform,opacity] duration-[460ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
           isCollapsed
-            ? 'pointer-events-none -translate-x-5 opacity-0'
+            ? 'pointer-events-none -translate-x-12 opacity-0'
             : 'translate-x-0 opacity-100',
         )}
       >

@@ -1850,17 +1850,20 @@ export default function Calendar({
                   <div
                     aria-hidden={!isSidebarCollapsed || undefined}
                     className={cn(
-                      'max-md:hidden grid shrink-0 transition-[grid-template-columns,opacity,margin] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
+                      // The negative margin cancels the toolbar's `gap-1`
+                      // while hidden, so the button leaves no blank slot
+                      // beside the avatar when the sidebar is open.
+                      'max-md:hidden flex shrink-0 items-center overflow-hidden transition-[max-width,opacity,margin] duration-[460ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
                       isSidebarCollapsed
-                        ? 'ml-1 grid-cols-[1fr] opacity-100'
-                        : 'pointer-events-none ml-0 grid-cols-[0fr] opacity-0',
+                        ? 'ml-1 max-w-8 opacity-100'
+                        : 'pointer-events-none -ml-1 max-w-0 opacity-0',
                     )}
                   >
                     <Button
                       size="icon"
                       tabIndex={isSidebarCollapsed ? undefined : -1}
                       className={cn(
-                        'size-8 min-w-0 overflow-hidden transition-transform duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
+                        'size-8 shrink-0 overflow-hidden transition-transform duration-[460ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
                         isSidebarCollapsed ? 'scale-100' : 'scale-90',
                       )}
                       aria-label={t.createEvent}
