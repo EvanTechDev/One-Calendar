@@ -228,7 +228,7 @@ export default function TimeAnalyticsComponent({
           value={preset}
           onValueChange={(value) => setPreset(value as AnalyticsRangePreset)}
         >
-          <SelectTrigger className="w-[160px] rounded-full">
+          <SelectTrigger className="w-[160px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
