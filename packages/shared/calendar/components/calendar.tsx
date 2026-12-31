@@ -69,6 +69,7 @@ import { getValidTimezone } from '#calendar/lib/timezone'
 import { toCalendarDate } from '#calendar/lib/zoned-date'
 import { uuid } from '#calendar/lib/uuid'
 import { addDays, addYears, subDays, subYears } from 'date-fns'
+import { cn } from '@zntr/utils'
 import type { EventInvite } from '#calendar/components/event/event-preview'
 import AuthWaitingLoading from '#calendar/components/auth-waiting-loading'
 import Sidebar from '#calendar/components/sidebar/sidebar'
@@ -1843,18 +1844,41 @@ export default function Calendar({
                   className="rounded-full h-8 w-8"
                   onNavigateToView={handleNavigateToView}
                 />
-                {view !== 'analytics' && isSidebarCollapsed && (
-                  <Button
-                    size="icon"
-                    className="ml-1 size-8 shrink-0 max-md:hidden"
-                    aria-label={t.createEvent}
-                    onClick={() => {
-                      setSelectedEvent(null)
-                      handleTimeRangeSelect(new Date())
-                    }}
+                {view !== 'analytics' && (
+                  // Stays mounted so it can ease in as the sidebar slides
+                  // away, instead of popping into the bar on one frame.
+                  <div
+                    aria-hidden={!isSidebarCollapsed || undefined}
+                    className={cn(
+                      'max-md:hidden grid shrink-0 transition-[grid-template-columns,opacity,margin] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
+                      isSidebarCollapsed
+                        ? 'ml-1 grid-cols-[1fr] opacity-100'
+                        : 'pointer-events-none ml-0 grid-cols-[0fr] opacity-0',
+                    )}
                   >
-                    <Plus className="size-4" />
-                  </Button>
+                    <Button
+                      size="icon"
+                      tabIndex={isSidebarCollapsed ? undefined : -1}
+                      className={cn(
+                        'size-8 min-w-0 overflow-hidden transition-transform duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
+                        isSidebarCollapsed ? 'scale-100' : 'scale-90',
+                      )}
+                      aria-label={t.createEvent}
+                      onClick={() => {
+                        setSelectedEvent(null)
+                        handleTimeRangeSelect(new Date())
+                      }}
+                    >
+                      <Plus
+                        className={cn(
+                          'size-4 transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
+                          isSidebarCollapsed
+                            ? 'rotate-0 opacity-100'
+                            : '-rotate-90 opacity-0',
+                        )}
+                      />
+                    </Button>
+                  </div>
                 )}
               </TooltipProvider>
             </div>

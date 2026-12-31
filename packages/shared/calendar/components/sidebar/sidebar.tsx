@@ -679,12 +679,10 @@ export default function Sidebar({
         // the main area (`min-w-0 flex-1`) is the side that gives way.
         // `max-md:hidden`: below the 768px breakpoint the drawer (see
         // MobileSidebarDrawer) is the sidebar's only surface (ADR-0018).
-        'max-md:hidden shrink-0 border-r border-border/70 bg-background overflow-y-auto transition-all duration-300 ease-in-out',
-        // `invisible`: a collapsed sidebar's controls must not take keyboard
-        // focus while out of sight.
+        'max-md:hidden shrink-0 overflow-hidden border-r bg-background transition-[width,border-color] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
         isCollapsed
-          ? 'invisible w-0 opacity-0 overflow-hidden'
-          : 'w-[247px] opacity-100',
+          ? 'w-0 border-transparent'
+          : 'w-[247px] border-border/70',
       )}
       onTransitionEnd={(event) => {
         if (
@@ -695,12 +693,30 @@ export default function Sidebar({
         }
       }}
     >
-      <SidebarBody
-        {...bodyProps}
-        highlights={
-          onEventClick && <SidebarHighlights onEventClick={onEventClick} />
-        }
-      />
+      {/*
+        The panel keeps its full width while the outer wrapper clips it, so
+        the contents slide out with the curve instead of reflowing against a
+        shrinking edge. `inert` takes the controls out of the tab order and
+        accessibility tree for the whole animation, replacing the old
+        `invisible` switch that made the panel vanish on the first frame.
+      */}
+      <div
+        aria-hidden={isCollapsed || undefined}
+        inert={isCollapsed || undefined}
+        className={cn(
+          'h-full w-[247px] overflow-y-auto transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
+          isCollapsed
+            ? 'pointer-events-none -translate-x-5 opacity-0'
+            : 'translate-x-0 opacity-100',
+        )}
+      >
+        <SidebarBody
+          {...bodyProps}
+          highlights={
+            onEventClick && <SidebarHighlights onEventClick={onEventClick} />
+          }
+        />
+      </div>
     </div>
   )
 }
