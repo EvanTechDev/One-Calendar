@@ -1955,6 +1955,7 @@ export default function Calendar({
               setPreviewAnchorEl(null)
             }
           }}
+          timeFormat={timeFormat}
           onEdit={handleEventEdit}
           onDelete={() => {
             if (previewEvent) {

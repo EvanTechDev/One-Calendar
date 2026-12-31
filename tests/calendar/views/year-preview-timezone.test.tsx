@@ -78,6 +78,11 @@ it('moves year-view activity and refreshes an already open day list when the zon
   expect(screen.queryByText(event.title)).not.toBeInTheDocument()
 })
 
+const expectWhen = (date: RegExp, time: RegExp) => {
+  expect(screen.getByText(date)).toBeInTheDocument()
+  expect(screen.getByText(time)).toBeInTheDocument()
+}
+
 it('updates preview dates and clocks in the selected zone', () => {
   const props = {
     event,
@@ -89,15 +94,9 @@ it('updates preview dates and clocks in the selected zone', () => {
     language: 'en' as const,
   }
   const view = render(<EventPreview {...props} _timezone="Asia/Shanghai" />)
-  expect(
-    screen.getByText('2026-10-06 16:00 – 2026-10-06 17:00'),
-  ).toBeInTheDocument()
+  expectWhen(/Tue, October 6/, /16:00.–.17:00/)
   view.rerender(<EventPreview {...props} _timezone="America/New_York" />)
-  expect(
-    screen.getByText('2026-10-06 04:00 – 2026-10-06 05:00'),
-  ).toBeInTheDocument()
+  expectWhen(/Tue, October 6/, /04:00.–.05:00/)
   view.rerender(<EventPreview {...props} _timezone="Etc/GMT+11" />)
-  expect(
-    screen.getByText('2026-10-05 21:00 – 2026-10-05 22:00'),
-  ).toBeInTheDocument()
+  expectWhen(/Mon, October 5/, /21:00.–.22:00/)
 })

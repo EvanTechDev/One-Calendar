@@ -44,11 +44,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@zntr/ui/select'
-import { format } from 'date-fns'
 import type { CalendarEvent } from '#calendar/lib/calendar-types'
 import type { Language } from '@zntr/i18n/calendar'
 import { translations } from '@zntr/i18n/calendar'
-import { dateLocale } from '#calendar/lib/date-locale'
+import { formatEventWhen } from '#calendar/lib/format-event-when'
 import { cn } from '@zntr/utils'
 import { useCalendar } from '#calendar/components/providers/calendar-context'
 import { useBookmarks } from '#calendar/components/providers/data-provider'
@@ -59,7 +58,6 @@ import { useCalendarHost, useCalendarRequest } from '@zntr/shared/calendar/host'
 import { describeRecurrence } from '#calendar/lib/recurrence/engine'
 import {
   TAILWIND_BG_TO_HEX,
-  eventFill,
   getEventAccentColor,
 } from '#calendar/lib/event-colors'
 import { childOverlayProps } from '#calendar/lib/popover-nesting'
@@ -110,6 +108,7 @@ interface EventPreviewProps {
   _onDuplicate: () => void
   language: Language
   _timezone: string
+  timeFormat?: '24h' | '12h'
   anchorRect?: DOMRect | null
   anchorElement?: HTMLElement | null
   scrollContainerRef?: React.RefObject<HTMLElement | null>
@@ -126,6 +125,7 @@ export default function EventPreview({
   _onDuplicate,
   language,
   _timezone,
+  timeFormat = '24h',
   anchorRect = null,
   anchorElement,
   scrollContainerRef,
@@ -134,7 +134,6 @@ export default function EventPreview({
 }: EventPreviewProps) {
   const { calendars, events } = useCalendar()
   const _t = translations[language]
-  const locale = dateLocale(language)
   const [participantsOpen, setParticipantsOpen] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState(false)
   const [invites, setInvites] = useState<EventInvite[]>(event?.invites ?? [])
@@ -233,9 +232,6 @@ export default function EventPreview({
 
   if (!event || !open) return null
 
-  const isDark =
-    typeof document !== 'undefined' &&
-    document.documentElement.classList.contains('dark')
   const accent = getEventAccentColor(event.color)
 
   const getCalendarName = () => {
@@ -244,21 +240,19 @@ export default function EventPreview({
     return calendar ? calendar.name : ''
   }
 
-  const formatDateRange = () => {
-    const startDate =
-      event.isAllDay || !_timezone
-        ? new Date(event.startDate)
-        : toCalendarDate(new Date(event.startDate), _timezone)
-    const endDate =
-      event.isAllDay || !_timezone
-        ? new Date(event.endDate)
-        : toCalendarDate(new Date(event.endDate), _timezone)
-    const dateFormat = 'yyyy-MM-dd HH:mm'
-    const startFormatted = format(startDate, dateFormat, { locale })
-    const endFormatted = format(endDate, dateFormat, { locale })
-    // A newline rather than two elements: the range stays one text node.
-    return `${startFormatted} –\n${endFormatted}`
-  }
+  const toWallClock = (date: Date) =>
+    event.isAllDay || !_timezone
+      ? new Date(date)
+      : toCalendarDate(new Date(date), _timezone)
+  const when = formatEventWhen({
+    start: toWallClock(event.startDate),
+    end: toWallClock(event.endDate),
+    isAllDay: event.isAllDay,
+    language,
+    timeFormat,
+  })
+  const calendar = calendars.find((cal) => cal.id === event.calendarId)
+  const bookmarkLabel = isBookmarked ? _t.removeBookmark : _t.bookmark
 
   const formatNotificationTime = () => {
     if (event.notification === null || event.notification === undefined) {
@@ -518,26 +512,33 @@ export default function EventPreview({
             onOpenChange(false)
           }}
         >
-          <div
-            className="px-5 pt-3 pb-4"
-            style={{ backgroundColor: eventFill(accent, isDark) }}
-          >
-            <div className="-mr-2 flex justify-end gap-0.5">
+          <div className="flex items-center gap-2 pt-3 pr-3 pl-5">
+            {calendar && !(event.viewOnly && userInvite) && (
+              <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                <CategoryDot color={calendar.color} />
+                <span className="truncate">{calendar.name}</span>
+              </span>
+            )}
+            <div className="ml-auto flex shrink-0 gap-0.5">
               {!event.viewOnly && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => onEdit()}
-                  className="size-8 rounded-full"
-                >
-                  <Edit2 className="size-4" />
-                </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={_t.edit}
+                title={_t.edit}
+                onClick={() => onEdit()}
+                className="size-8 text-muted-foreground hover:text-foreground"
+              >
+                <Edit2 className="size-4" />
+              </Button>
               )}
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label={bookmarkLabel}
+                title={bookmarkLabel}
                 onClick={toggleBookmark}
-                className="size-8 rounded-full"
+                className="size-8 text-muted-foreground hover:text-foreground"
               >
                 <Bookmark
                   className={cn(
@@ -549,46 +550,51 @@ export default function EventPreview({
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label={_t.delete}
+                title={_t.delete}
                 onClick={handleDeleteClick}
-                className="size-8 rounded-full"
+                className="size-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
               >
                 <Trash2 className="size-4" />
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label={_t.close}
+                title={_t.close}
                 onClick={() => onOpenChange(false)}
-                className="size-8 rounded-full"
+                className="size-8 text-muted-foreground hover:text-foreground"
               >
                 <X className="size-4" />
               </Button>
             </div>
+          </div>
 
-            <div className="mt-2 flex gap-3">
-              <span
-                aria-hidden
-                className="w-[3px] shrink-0 self-stretch"
-                style={{ backgroundColor: accent }}
-              />
-              <div className="min-w-0 flex-1">
-                <h2
-                  className="text-2xl leading-8 font-semibold tracking-tight break-words break-all overflow-hidden [overflow-wrap:anywhere]"
-                  style={{
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                  }}
-                >
-                  {event.title}
-                </h2>
-                <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed tabular-nums text-foreground/70">
-                  {formatDateRange()}
-                </p>
-              </div>
+          <div className="flex gap-3 px-5 pt-2 pb-5">
+            <span
+              aria-hidden
+              className="w-[3px] shrink-0 self-stretch"
+              style={{ backgroundColor: accent }}
+            />
+            <div className="min-w-0 flex-1">
+              <h2
+                className="overflow-hidden text-xl leading-7 font-semibold tracking-tight break-words [overflow-wrap:anywhere]"
+                style={{
+                  display: '-webkit-box',
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: 'vertical',
+                }}
+              >
+                {event.title}
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">{when.date}</p>
+              {when.time && (
+                <p className="text-sm font-medium tabular-nums">{when.time}</p>
+              )}
             </div>
           </div>
 
-          <div className="space-y-3 px-5 py-4 text-sm empty:hidden">
+          <div className="space-y-3.5 border-t border-border/60 px-5 py-4 text-sm empty:hidden">
             {event.location && event.location.trim() !== '' && (
               <div className="flex items-start">
                 <MapPin className="mr-3 mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -840,52 +846,48 @@ export default function EventPreview({
               </div>
             )}
 
-            {(getCalendarName() || (event.viewOnly && userInvite)) && (
+            {event.viewOnly && userInvite && (
               <div className="flex items-start">
                 <Calendar className="mr-3 mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 <div className="flex-1">
-                  {event.viewOnly && userInvite ? (
-                    <Select
-                      value={event.calendarId || '__uncategorized__'}
-                      onValueChange={handleViewOnlyCategoryChange}
-                    >
-                      {/* A stock trigger on purpose: default size, natural
-                          width. The colour dot before the name carries the
-                          category colour. */}
-                      <SelectTrigger aria-label={_t.selectCalendar}>
-                        <SelectValue placeholder={_t.selectCalendar}>
-                          <span className="inline-flex items-center gap-1.5">
-                            <CategoryDot
-                              color={
-                                calendars.find(
-                                  (cal) => cal.id === event.calendarId,
-                                )?.color
-                              }
-                            />
-                            {getCalendarName() || _t.uncategorized}
-                          </span>
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent align="start">
-                        <SelectItem value="__uncategorized__">
+                  <Select
+                    value={event.calendarId || '__uncategorized__'}
+                    onValueChange={handleViewOnlyCategoryChange}
+                  >
+                    {/* A stock trigger on purpose: default size, natural
+                        width. The colour dot before the name carries the
+                        category colour. */}
+                    <SelectTrigger aria-label={_t.selectCalendar}>
+                      <SelectValue placeholder={_t.selectCalendar}>
+                        <span className="inline-flex items-center gap-1.5">
+                          <CategoryDot
+                            color={
+                              calendars.find(
+                                (cal) => cal.id === event.calendarId,
+                              )?.color
+                            }
+                          />
+                          {getCalendarName() || _t.uncategorized}
+                        </span>
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent align="start">
+                      <SelectItem value="__uncategorized__">
+                        <span className="inline-flex items-center gap-2">
+                          <CategoryDot />
+                          {_t.uncategorized}
+                        </span>
+                      </SelectItem>
+                      {calendars.map((calendar) => (
+                        <SelectItem key={calendar.id} value={calendar.id}>
                           <span className="inline-flex items-center gap-2">
-                            <CategoryDot />
-                            {_t.uncategorized}
+                            <CategoryDot color={calendar.color} />
+                            {calendar.name}
                           </span>
                         </SelectItem>
-                        {calendars.map((calendar) => (
-                          <SelectItem key={calendar.id} value={calendar.id}>
-                            <span className="inline-flex items-center gap-2">
-                              <CategoryDot color={calendar.color} />
-                              {calendar.name}
-                            </span>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  ) : (
-                    <p>{getCalendarName()}</p>
-                  )}
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
             )}
