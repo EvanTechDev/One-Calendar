@@ -150,6 +150,19 @@ body:has([data-calendar-settings])
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-surface: var(--surface-primary);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-tertiary: var(--surface-tertiary);
+  --color-surface-quaternary: var(--surface-quaternary);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-hover: var(--surface-hover);
+  --color-hairline: var(--border-primary);
+  --color-hairline-subtle: var(--border-secondary);
+  --shadow-button-base: var(--button-base-shadow);
+  --shadow-button: var(--button-shadow);
+  --shadow-button-primary: var(--button-primary-shadow);
+  --shadow-popover: var(--popover-shadow);
+  --shadow-elevated: var(--elevated-shadow);
   --color-cal-create: var(--cal-create);
   --color-cal-accent: var(--cal-accent);
   --color-cal-accent-ink: var(--cal-accent-ink);
@@ -177,12 +190,50 @@ body:has([data-calendar-settings])
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
   --font-sans: var(--font-sans);
-  --font-heading: var(--font-heading);
+  --font-heading: var(--font-sans);
   --color-sidebar: var(--sidebar);
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Campsite motion: short, decisive, no bounce. */
+  --default-transition-duration: 100ms;
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  --animate-backdrop-in: backdrop-in 160ms ease-out;
+  --animate-dialog-in: dialog-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-dialog-out: dialog-out 140ms ease-in;
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes dialog-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
 }
 
 @keyframes accordion-down {
@@ -243,10 +294,9 @@ html {
   .cn-toast {
     background-color: var(--popover);
     color: var(--popover-foreground);
-    border: 1px solid var(--border);
-    box-shadow:
-      0 10px 15px -3px rgb(0 0 0 / 0.1),
-      0 4px 6px -4px rgb(0 0 0 / 0.1);
+    border: 1px solid var(--border-secondary);
+    border-radius: var(--radius);
+    box-shadow: var(--popover-shadow);
   }
 }
 
@@ -258,39 +308,73 @@ html {
     --landing-muted: #9b9b9b;
     --landing-subtle: #6f6f6f;
 
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-background: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    /* Campsite-flavoured neutral palette: a white canvas (not pure contrast
+       gray), hairline black-alpha borders, and a single blue reserved for
+       focus rings. Surfaces step 50 → 150 between white and gray-200. */
+    --surface-primary: #ffffff;
+    --surface-secondary: #fcfcfc;
+    --surface-tertiary: #f5f5f5;
+    --surface-quaternary: #f0f0f0;
+    --surface-elevated: #ffffff;
+    --surface-hover: #f0f0f0;
+    --border-primary: rgb(0 0 0 / 0.1);
+    --border-secondary: rgb(0 0 0 / 0.07);
+    --border-tertiary: rgb(0 0 0 / 0.04);
+
+    --background: var(--surface-primary);
+    --foreground: #171717;
+    --card: var(--surface-primary);
+    --card-foreground: #171717;
+    --popover: var(--surface-elevated);
+    --popover-foreground: #171717;
+    --primary: #262626;
+    --primary-foreground: #fcfcfc;
+    --secondary: #f5f5f5;
+    --secondary-foreground: #171717;
+    --muted: #f5f5f5;
+    --muted-foreground: #737373;
+    --accent: #f0f0f0;
+    --accent-foreground: #171717;
+    --destructive: #e7000b;
+    --destructive-foreground: #ffffff;
+    --border: var(--border-primary);
+    --input: var(--border-primary);
+    --ring: #3b82f6;
+    --chart-1: #f97316;
+    --chart-2: #14b8a6;
+    --chart-3: #3b82f6;
+    --chart-4: #eab308;
+    --chart-5: #a855f7;
+    --radius: 0.5rem;
+    --sidebar: var(--surface-primary);
+    --sidebar-background: var(--surface-primary);
+    --sidebar-foreground: #171717;
+    --sidebar-primary: #262626;
+    --sidebar-primary-foreground: #fcfcfc;
+    --sidebar-accent: #f0f0f0;
+    --sidebar-accent-foreground: #171717;
+    --sidebar-border: var(--border-primary);
+    --sidebar-ring: #3b82f6;
+
+    /* Elevation: buttons get an inset top highlight plus a hairline rim;
+       floating surfaces get a wide, low-contrast ambient shadow. */
+    --button-base-shadow:
+      0 1px 1px -1px rgb(0 0 0 / 0.08), 0 2px 2px -1px rgb(0 0 0 / 0.08),
+      0 0 0 1px rgb(0 0 0 / 0.06), inset 0 1px 0 #fff,
+      inset 0 1px 2px 1px #fff, inset 0 1px 2px rgb(0 0 0 / 0.06);
+    --button-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 1), 0 0 0 1px rgb(0 0 0 / 0.06),
+      0 1px 0 0 rgb(0 0 0 / 0.08), 0 2px 2px 0 rgb(0 0 0 / 0.04),
+      0 3px 3px 0 rgb(0 0 0 / 0.02), 0 4px 4px 0 rgb(0 0 0 / 0.01);
+    --button-primary-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14), 0 0 0 1px rgb(0 0 0 / 0.08),
+      0 1px 0 0 rgb(0 0 0 / 0.1), 0 2px 2px 0 rgb(0 0 0 / 0.06),
+      0 3px 3px 0 rgb(0 0 0 / 0.03);
+    --popover-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.06), 0 0 3.6px rgb(0 0 0 / 0.04),
+      0 0 10px rgb(0 0 0 / 0.04), 0 0 24.1px rgb(0 0 0 / 0.05),
+      0 0 80px rgb(0 0 0 / 0.08);
+    --elevated-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.06);
     /* The sidebar's create-event button. Its own token rather than --secondary,
        which is shared by every secondary button in the app.
 
@@ -300,7 +384,7 @@ html {
        `text-secondary-foreground` and inverting to near-white on a light fill
        would be unreadable. Aliasing them would silently move one whenever the
        other is retuned, so they stay separate by design. */
-    --cal-create: #e5e5e5;
+    --cal-create: #f5f5f5;
     /* Calendar accent for the chrome (now line, create selection) and the data
        ink of the analytics report. Monochrome by request: ink on light, paper
        on dark — the hierarchy comes from opacity steps, not hue. The grey theme
@@ -365,39 +449,68 @@ html {
     --cal-accent: oklch(0.922 0 0);
     --cal-accent-ink: oklch(0.922 0 0);
     --cal-now: #cbcbcb;
-    --cal-create: #404040;
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-background: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --cal-create: #262626;
+
+    --surface-primary: #0d0d0d;
+    --surface-secondary: #171717;
+    --surface-tertiary: #262626;
+    --surface-quaternary: #313131;
+    --surface-elevated: #1e1e1e;
+    --surface-hover: #313131;
+    --border-primary: rgb(255 255 255 / 0.12);
+    --border-secondary: rgb(255 255 255 / 0.08);
+    --border-tertiary: rgb(255 255 255 / 0.06);
+
+    --background: var(--surface-primary);
+    --foreground: #f5f5f5;
+    --card: var(--surface-secondary);
+    --card-foreground: #f5f5f5;
+    --popover: var(--surface-elevated);
+    --popover-foreground: #f5f5f5;
+    --primary: #f5f5f5;
+    --primary-foreground: #171717;
+    --secondary: #262626;
+    --secondary-foreground: #f5f5f5;
+    --muted: #262626;
+    --muted-foreground: #a3a3a3;
+    --accent: #313131;
+    --accent-foreground: #f5f5f5;
+    --destructive: #ff6467;
+    --destructive-foreground: #ffffff;
+    --border: var(--border-primary);
+    --input: var(--border-primary);
+    --ring: #3b82f6;
+    --chart-1: #fb923c;
+    --chart-2: #2dd4bf;
+    --chart-3: #60a5fa;
+    --chart-4: #facc15;
+    --chart-5: #c084fc;
+    --sidebar: var(--surface-primary);
+    --sidebar-background: var(--surface-primary);
+    --sidebar-foreground: #f5f5f5;
+    --sidebar-primary: #f5f5f5;
+    --sidebar-primary-foreground: #171717;
+    --sidebar-accent: #1e1e1e;
+    --sidebar-accent-foreground: #f5f5f5;
+    --sidebar-border: var(--border-primary);
+    --sidebar-ring: #3b82f6;
+
+    --button-base-shadow:
+      0 1px 1px -1px rgb(0 0 0 / 0.24), 0 2px 2px -1px rgb(0 0 0 / 0.24),
+      0 0 0 0.5px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.08),
+      inset 0 1px 2px 1px rgb(255 255 255 / 0.04),
+      inset 0 1px 2px rgb(0 0 0 / 0.2);
+    --button-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 0.5px rgb(255 255 255 / 0.1),
+      0 1px 0 0 rgb(0 0 0 / 0.3), 0 2px 2px 0 rgb(0 0 0 / 0.16);
+    --button-primary-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7), 0 0 0 0.5px rgb(0 0 0 / 0.24),
+      0 1px 2px 0 rgb(0 0 0 / 0.24), 0 2px 4px 0 rgb(0 0 0 / 0.16);
+    --popover-shadow:
+      0 0 0 0.5px rgb(255 255 255 / 0.1), 0 0 3.6px rgb(0 0 0 / 0.2),
+      0 0 10px rgb(0 0 0 / 0.2), 0 0 24.1px rgb(0 0 0 / 0.26),
+      0 0 80px rgb(0 0 0 / 0.4);
+    --elevated-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
   }
 
   :root[data-calendar-color='orange'] {
@@ -507,6 +620,26 @@ html {
 
   body {
     @apply bg-background text-foreground font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings:
+      'cv02', 'cv03', 'cv04', 'cv11';
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--ring) 22%, transparent);
+  }
+}
+
+@layer components {
+  /* The blue halo Campsite puts on keyboard-focused controls. Applied by the
+     primitives directly; exposed for one-off interactive surfaces. */
+  .focus-ring {
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 30%, transparent);
+    }
   }
 }
 
@@ -765,7 +898,7 @@ html {
   z-index: -1;
   inset: -4px;
   padding: 5px;
-  border-radius: calc(0.75rem + 4px);
+  border-radius: calc(0.5rem + 4px);
   filter: blur(7px);
   mask:
     linear-gradient(#000 0 0) content-box exclude,
@@ -816,7 +949,7 @@ html {
   background: var(--event-ai-spectrum);
   filter: blur(18px) saturate(1.2);
   /* Clip the blur to the popover's rounded shape. */
-  clip-path: inset(0 round 0.75rem);
+  clip-path: inset(0 round 0.5rem);
   mask: radial-gradient(
     circle at var(--event-ai-origin),
     #000 0,

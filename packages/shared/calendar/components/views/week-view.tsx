@@ -692,9 +692,9 @@ export default function WeekView({
   }
 
   return (
-    <div className="calendar-display flex flex-col h-full max-md:[--wv-gutter:3rem] max-md:text-xs">
+    <div className="calendar-display flex flex-col h-full bg-surface max-md:[--wv-gutter:3rem] max-md:text-xs">
       <div
-        className="relative z-30 bg-background border-b"
+        className="relative z-30 bg-surface border-b"
         style={{ paddingRight: scrollbarWidth + 'px' }}
       >
         {/* One grid holds both the weekday header and the all-day area, so
@@ -772,7 +772,7 @@ export default function WeekView({
       >
         <div className="text-sm text-muted-foreground max-md:text-[10px]">
           {HOURS.map((hour) => (
-            <div key={hour} className="h-[60px] relative border-gray-200">
+            <div key={hour} className="h-[60px] relative border-border">
               <span
                 className={cn(
                   'absolute right-3 max-md:right-1.5',

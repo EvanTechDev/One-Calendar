@@ -57,7 +57,7 @@ export function NoInternet({
       aria-live="polite"
     >
       <div className="m-auto w-full max-w-md py-16">
-        <div className="bg-muted mb-7 flex size-14 items-center justify-center rounded-2xl">
+        <div className="mb-7 flex size-14 items-center justify-center rounded-lg border border-border-secondary bg-surface-tertiary shadow-elevated">
           <WifiOff
             className="text-muted-foreground size-6"
             aria-hidden="true"
@@ -538,7 +538,7 @@ function DesktopConnectionBoundary({
                     aria-live="polite"
                   >
                     <div className="m-auto w-full max-w-md py-16">
-                      <div className="bg-muted mb-7 flex size-14 items-center justify-center rounded-2xl">
+                      <div className="mb-7 flex size-14 items-center justify-center rounded-lg border border-border-secondary bg-surface-tertiary shadow-elevated">
                         <WifiOff
                           className="text-muted-foreground size-6"
                           aria-hidden="true"

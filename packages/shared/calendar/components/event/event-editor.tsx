@@ -1510,7 +1510,7 @@ export default function EventEditor({
               // full-screen overlay (ADR-0019); the rule lives in globals.css.
               // There the desktop zoom entrance reads as a jump on a
               // full-screen surface, so the mobile variant slides up instead.
-              'mobile-fullscreen flex w-[min(96vw,28rem)] max-h-[min(var(--radix-popover-content-available-height),40rem)] flex-col rounded-xl p-0 max-md:data-open:zoom-in-100 max-md:data-open:slide-in-from-bottom-8 max-md:data-closed:zoom-out-100 max-md:data-closed:slide-out-to-bottom-8 max-md:duration-200',
+              'mobile-fullscreen flex w-[min(96vw,28rem)] max-h-[min(var(--radix-popover-content-available-height),40rem)] flex-col rounded-lg p-0 max-md:data-open:zoom-in-100 max-md:data-open:slide-in-from-bottom-8 max-md:data-closed:zoom-out-100 max-md:data-closed:slide-out-to-bottom-8 max-md:duration-200',
               replacesPreview && 'data-open:animate-none',
               'event-ai-glow relative',
             )}
@@ -1529,8 +1529,8 @@ export default function EventEditor({
             {isAiParsing && (
               <div aria-hidden="true" className="event-ai-splash" />
             )}
-            <div className="flex shrink-0 items-center justify-between px-5 pt-4 pb-2">
-              <h2 className="select-none text-lg font-semibold">
+            <div className="flex shrink-0 items-center justify-between border-b border-border-secondary px-5 py-3">
+              <h2 className="select-none text-base font-semibold tracking-tight">
                 {event ? t.update : t.createEvent}
               </h2>
               <Button
@@ -1544,7 +1544,7 @@ export default function EventEditor({
                 <X className="h-4 w-4" />
               </Button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
               <div className="min-w-0 space-y-4 pb-2">
                 {/*
                 The title field lives OUTSIDE the <form> below, and that is
@@ -2370,7 +2370,7 @@ export default function EventEditor({
                         />
                     </div>
 
-                    <div className="flex justify-end gap-2">
+                    <div className="sticky bottom-0 z-10 -mx-5 -mb-4 flex justify-end gap-2 rounded-b-lg border-t border-border-secondary bg-surface-secondary/95 px-5 py-3 backdrop-blur-sm">
                       {event && (
                         <Button
                           type="button"

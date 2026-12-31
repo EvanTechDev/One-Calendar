@@ -293,10 +293,10 @@ export default function MonthView({
       shards={[remainingPopoverListRef]}
       className="h-full"
     >
-      <div className="calendar-display flex min-h-full flex-col">
+      <div className="calendar-display flex min-h-full flex-col bg-surface">
         <div className="grid grid-cols-7">
           {orderedDays.map((day) => (
-            <div key={day} className="text-center font-medium text-sm py-2">
+            <div key={day} className="py-2 text-center text-xs font-medium text-muted-foreground">
               {day}
             </div>
           ))}
@@ -623,7 +623,7 @@ export default function MonthView({
             align="center"
             sideOffset={8}
             collisionPadding={20}
-            className="calendar-display w-72 rounded-lg border bg-popover p-3 shadow-md outline-none"
+            className="calendar-display w-72 rounded-lg border border-border-secondary bg-popover p-3 shadow-popover outline-none"
             // The event preview opened from one of these rows is a CHILD of
             // this list, not an outside click. Radix portals it to <body>, so
             // pressing its close button (or anything else in it) arrived here
@@ -711,7 +711,7 @@ export default function MonthView({
         }}
       >
         <SheetContent side="bottom" className="calendar-display max-h-[60dvh] gap-0 p-0">
-          <SheetHeader className="border-b p-4">
+          <SheetHeader className="border-b border-border-secondary p-4">
             <SheetTitle>
               {daySheet ? format(daySheet.day, 'yyyy-MM-dd') : ''}
             </SheetTitle>

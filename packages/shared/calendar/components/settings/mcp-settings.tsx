@@ -252,7 +252,7 @@ function Section({
     <section className="space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5 min-w-0">
-          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border bg-muted/40">
+          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border-secondary bg-surface-secondary">
             <Icon className="h-3.5 w-3.5 text-muted-foreground" />
           </span>
           <div className="min-w-0">
@@ -369,7 +369,7 @@ function ScopePicker({
         </div>
       </div>
 
-      <div className="divide-y rounded-md border">
+      <div className="divide-y divide-border-secondary rounded-md border border-border-secondary bg-surface">
         {MCP_SCOPE_GROUPS.map((group) => {
           const readScope = group.scopes.find((s) => s.endsWith(':read'))
           const writeScope = group.scopes.find((s) => s.endsWith(':write'))
@@ -695,7 +695,7 @@ function MCPApiKeys() {
           </EmptyContent>
         </Empty>
       ) : (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y divide-border-secondary rounded-md border border-border-secondary bg-surface">
           {keys.map((key) => {
             const lastUsed = formatRelative(key.lastUsedAt, t, language)
             return (
@@ -820,7 +820,7 @@ function MCPApiKeys() {
             <DialogDescription>{t.mcpKeyCreatedDesc}</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <div className="flex items-center gap-2 rounded-md border bg-muted/40 p-2">
+            <div className="flex items-center gap-2 rounded-md border border-border-secondary bg-surface-secondary p-2">
               <code className="flex-1 break-all font-mono text-xs">
                 {revealCreatedKey
                   ? createdKey
@@ -974,7 +974,7 @@ function MCPOAuthApps() {
           </EmptyHeader>
         </Empty>
       ) : (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y divide-border-secondary rounded-md border border-border-secondary bg-surface">
           {apps.map((app) => (
             <li
               key={app.id}
@@ -1331,7 +1331,7 @@ function MCPAuditLogs() {
           </EmptyHeader>
         </Empty>
       ) : (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y divide-border-secondary rounded-md border border-border-secondary bg-surface">
           {logs.map((log) => (
             <li key={log.id} className="flex items-start gap-2.5 px-3 py-2">
               <span

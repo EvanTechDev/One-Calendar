@@ -1,6 +1,5 @@
 import './globals.css'
-import { Instrument_Sans, Inter, Geist } from 'next/font/google'
-import { GeistSans } from 'geist/font/sans'
+import { Instrument_Sans, Inter } from 'next/font/google'
 import { headers } from 'next/headers'
 import { cn } from '@zntr/utils'
 import { ThemeProvider } from '@/components/theme-provider'
@@ -12,9 +11,11 @@ import type React from 'react'
 import { AVAILABLE_THEMES } from '@zntr/shared/calendar/lib/theme'
 import { APP_SUBTITLE, APP_TITLE } from '@/lib/metadata'
 
-const geistHeading = Geist({ subsets: ['latin'], variable: '--font-heading' })
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' })
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  display: 'swap',
+})
 
 const instrumentSans = Instrument_Sans({
   subsets: ['latin'],
@@ -42,10 +43,10 @@ export default async function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn('font-sans', inter.variable, geistHeading.variable)}
+      className={cn('font-sans', inter.variable)}
     >
       <body
-        className={`${GeistSans.className} ${instrumentSans.variable} antialiased`}
+        className={`${inter.className} ${inter.variable} ${instrumentSans.variable} antialiased`}
       >
         <ThemeProvider
           nonce={nonce}

@@ -161,7 +161,7 @@ export function ChatTranscript({
                 className="flex flex-col gap-1.5"
               >
                 {message.role === 'user' ? (
-                  <div className="max-w-[85%] self-end whitespace-pre-wrap rounded-xl bg-muted px-3 py-2 text-sm leading-relaxed wrap-break-word">
+                  <div className="max-w-[85%] self-end whitespace-pre-wrap rounded-lg bg-surface-tertiary px-3 py-2 text-sm leading-relaxed wrap-break-word">
                     {message.parts?.map((part, i) =>
                       part.type === 'text' ? (
                         <span key={i}>{part.text}</span>
@@ -277,7 +277,7 @@ function AssistantPart({
             : t.aiToolStopped
   const StatusIcon = failed ? TriangleAlert : done ? Check : CircleDashed
   return (
-    <div className="rounded-lg border bg-muted/20">
+    <div className="rounded-lg border border-border-secondary bg-surface-secondary">
       <details className="group/tool" open={approvalId ? true : undefined}>
         <summary className="cursor-pointer list-none rounded-lg px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
           <Marker className="gap-2 text-xs">
@@ -398,7 +398,7 @@ function ToolDetail({ label, value }: { label: string; value: unknown }) {
   return (
     <div>
       <p className="mb-1 font-medium text-muted-foreground">{label}</p>
-      <pre className="max-h-40 overflow-auto whitespace-pre-wrap wrap-break-word rounded bg-muted/50 p-2 text-xs">
+      <pre className="max-h-40 overflow-auto whitespace-pre-wrap wrap-break-word rounded-md border border-border-secondary bg-surface-tertiary p-2 text-xs">
         {typeof value === 'string' ? value : JSON.stringify(value, null, 2)}
       </pre>
     </div>

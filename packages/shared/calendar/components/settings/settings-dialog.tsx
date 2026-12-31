@@ -455,7 +455,7 @@ function GeneralSettings({
                 <h3 className="px-1 text-xs font-medium text-muted-foreground">
                   {group.title}
                 </h3>
-                <div className="divide-y divide-border overflow-hidden rounded-lg border bg-card">
+                <div className="divide-y divide-border-secondary overflow-hidden rounded-lg border border-border-secondary bg-surface shadow-elevated">
                   {group.items.map((item) => (
                     <div
                       key={item.keys}
@@ -558,11 +558,11 @@ export default function SettingsDialog({
             with an auto row, where a child's percentage height does not
             resolve; dvh measures the viewport the overlay now fills. */}
         <div className="flex h-[min(86vh,46rem)] max-md:h-dvh flex-col overflow-hidden sm:flex-row">
-          <aside className="flex shrink-0 flex-col border-b bg-muted/30 sm:w-56 sm:border-r sm:border-b-0 sm:bg-card/40">
+          <aside className="flex shrink-0 flex-col border-b border-border bg-surface-secondary sm:w-56 sm:border-r sm:border-b-0">
             {/* Same height and type scale as the content header on the right,
                 so the two tops line up instead of stepping. */}
-            <div className="hidden h-14 shrink-0 items-center border-b px-4 sm:flex">
-              <span className="select-none font-heading text-base leading-snug font-semibold">
+            <div className="hidden h-14 shrink-0 items-center border-b border-border px-4 sm:flex">
+              <span className="select-none font-heading text-[13px] leading-snug font-semibold tracking-tight">
                 {t.settings}
               </span>
             </div>
@@ -579,10 +579,10 @@ export default function SettingsDialog({
                     onClick={() => setSection(s.id)}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors sm:w-full sm:min-w-0',
+                      'flex h-7.5 shrink-0 items-center gap-2 rounded-md px-2 text-left text-[13px] font-medium transition-colors sm:w-full sm:min-w-0',
                       active
-                        ? 'bg-accent font-medium text-accent-foreground'
-                        : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                        ? 'bg-accent text-foreground'
+                        : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                     )}
                   >
                     <span className="shrink-0 [&_svg]:size-4">{s.icon}</span>
@@ -613,18 +613,19 @@ export default function SettingsDialog({
               height comes from cross-axis stretch, so this class is inert
               there. */}
           <div className="flex min-w-0 flex-1 flex-col max-md:min-h-0">
-            <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-5">
+            <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-surface px-5">
               <div className="flex min-w-0 items-center gap-2">
                 <span className="text-muted-foreground [&_svg]:size-4">
                   {activeSection?.icon}
                 </span>
-                <h2 className="select-none font-heading truncate text-base leading-snug font-semibold">
+                <h2 className="select-none font-heading truncate text-base leading-snug font-semibold tracking-tight">
                   {activeSection?.label}
                 </h2>
               </div>
               <Button
                 variant="ghost"
                 size="icon-sm"
+                className="text-muted-foreground"
                 aria-label={t.cancel}
                 onClick={() => onOpenChange(false)}
               >
