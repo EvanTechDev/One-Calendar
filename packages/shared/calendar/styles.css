@@ -1079,14 +1079,15 @@ html {
     animation-duration: 500ms;
   }
 
-  /* Menus should feel instant: short, snappy, no long settle. */
-  :is(
-    [data-slot='dropdown-menu-content'],
-    [data-slot='dropdown-menu-sub-content'],
-    [data-slot='select-content']
-  ) {
-    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
-    transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  /* Menus and popovers are a touch quicker than dialogs, but keep the
+     same soft settle instead of the hard snap tried before. */
+  [data-slot='popover-content'][data-state='open'] {
+    animation-duration: 300ms;
+    --tw-enter-scale: 0.9;
+  }
+
+  [data-slot='popover-content'][data-state='closed'] {
+    animation-duration: 140ms;
   }
 
   :is(
@@ -1094,8 +1095,8 @@ html {
     [data-slot='dropdown-menu-sub-content'],
     [data-slot='select-content']
   )[data-state='open'] {
-    animation-duration: 160ms;
-    --tw-enter-scale: 0.96;
+    animation-duration: 240ms;
+    --tw-enter-scale: 0.9;
   }
 
   :is(
@@ -1103,8 +1104,8 @@ html {
     [data-slot='dropdown-menu-sub-content'],
     [data-slot='select-content']
   )[data-state='closed'] {
-    animation-duration: 110ms;
-    --tw-exit-scale: 0.97;
+    animation-duration: 140ms;
+    --tw-exit-scale: 0.95;
   }
 
   [data-slot='sheet-content'][data-side='right'] {

@@ -1863,7 +1863,7 @@ export default function Calendar({
                       size="icon"
                       tabIndex={isSidebarCollapsed ? undefined : -1}
                       className={cn(
-                        'size-8 shrink-0 overflow-hidden transition-transform duration-[460ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
+                        'size-8 shrink-0 overflow-hidden bg-cal-accent text-background shadow-button-primary transition-transform duration-[460ms] ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-cal-accent/90',
                         isSidebarCollapsed ? 'scale-100' : 'scale-90',
                       )}
                       aria-label={t.createEvent}
