@@ -293,10 +293,10 @@ export default function MonthView({
       shards={[remainingPopoverListRef]}
       className="h-full"
     >
-      <div className="calendar-display flex min-h-full flex-col">
+      <div className="calendar-display flex min-h-full flex-col bg-card">
         <div className="grid grid-cols-7">
           {orderedDays.map((day) => (
-            <div key={day} className="text-center font-medium text-sm py-2">
+            <div key={day} className="py-2 text-center text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
               {day}
             </div>
           ))}
@@ -466,7 +466,7 @@ export default function MonthView({
                           key={event.id}
                           data-event-id={event.id}
                           className={cn(
-                            'relative text-xs truncate rounded-sm p-1 cursor-pointer text-white',
+                            'relative cursor-pointer truncate rounded-[5px] p-1 pr-1.5 pl-1.5 text-[11px] leading-4 font-medium ring-1 ring-black/[0.04] ring-inset dark:ring-white/[0.05]',
                             event.color,
                           )}
                           onClick={(e) => {
@@ -493,7 +493,7 @@ export default function MonthView({
                         >
                           <div
                             className={cn(
-                              'absolute left-0 top-0 w-1 h-full rounded-l-sm',
+                              'absolute top-0 left-0 h-full w-[3px] rounded-l-[5px]',
                             )}
                             style={{
                               backgroundColor:
@@ -517,7 +517,7 @@ export default function MonthView({
                         <button
                           type="button"
                           data-event-reveal-date={format(day, 'yyyy-MM-dd')}
-                          className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                          className="truncate text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                           onClick={(e) => handleRemainingClick(e, day)}
                         >
                           {(remainingCount === 1
@@ -544,7 +544,7 @@ export default function MonthView({
                     className={cn(
                       // max-md:hidden: on the Mobile Form banner events are
                       // dots in the cell like everything else (ADR-0019).
-                      'absolute cursor-pointer overflow-hidden rounded-sm p-1 text-xs max-md:hidden',
+                      'absolute cursor-pointer overflow-hidden rounded-[5px] p-1 text-[11px] leading-4 font-medium ring-1 ring-black/[0.04] ring-inset max-md:hidden dark:ring-white/[0.05]',
                       event.color,
                       segment.continuesLeft && 'rounded-l-none',
                       segment.continuesRight && 'rounded-r-none',
@@ -575,7 +575,7 @@ export default function MonthView({
                   >
                     {!segment.continuesLeft && (
                       <div
-                        className="absolute left-0 top-0 w-1 h-full rounded-l-sm"
+                        className="absolute top-0 left-0 h-full w-[3px] rounded-l-[5px]"
                         style={{
                           backgroundColor: getEventAccentColor(event.color),
                         }}
@@ -623,7 +623,7 @@ export default function MonthView({
             align="center"
             sideOffset={8}
             collisionPadding={20}
-            className="calendar-display w-72 rounded-lg border bg-popover p-3 shadow-md outline-none"
+            className="calendar-display w-72 rounded-xl border border-border bg-popover p-3 shadow-popover outline-none"
             // The event preview opened from one of these rows is a CHILD of
             // this list, not an outside click. Radix portals it to <body>, so
             // pressing its close button (or anything else in it) arrived here
@@ -711,7 +711,7 @@ export default function MonthView({
         }}
       >
         <SheetContent side="bottom" className="calendar-display max-h-[60dvh] gap-0 p-0">
-          <SheetHeader className="border-b p-4">
+          <SheetHeader className="border-b border-border p-4">
             <SheetTitle>
               {daySheet ? format(daySheet.day, 'yyyy-MM-dd') : ''}
             </SheetTitle>

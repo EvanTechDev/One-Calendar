@@ -180,20 +180,20 @@ export default function YearView({
 
   return (
     <RemoveScroll enabled={!!popover} shards={[popoverListRef]}>
-      <div className="calendar-display p-3 md:p-4" ref={containerRef}>
+      <div className="calendar-display bg-card p-3 md:p-4" ref={containerRef}>
         {/* Mobile Form (ADR-0019): two columns of compact month grids below
             768px. The desktop auto-fit layout is untouched from md up. */}
         <div className="grid gap-y-4 max-md:grid-cols-2 max-md:gap-x-3 md:[grid-template-columns:repeat(auto-fit,minmax(15.5rem,15.5rem))] md:justify-between md:gap-x-6">
           {months.map((month) => (
             <section key={month.label} className="space-y-1">
-              <h2 className="text-lg font-semibold tracking-tight">
+              <h2 className="font-heading text-lg font-semibold tracking-tight">
                 {month.label}
               </h2>
               <div className="grid grid-cols-7 gap-y-1 text-center">
                 {weekdayLabels.map((weekday) => (
                   <div
                     key={`${month.label}-${weekday}`}
-                    className="text-xs text-muted-foreground"
+                    className="text-[10px] font-semibold tracking-[0.06em] text-muted-foreground uppercase"
                   >
                     {weekday}
                   </div>
@@ -282,7 +282,7 @@ export default function YearView({
               align="center"
               sideOffset={8}
               collisionPadding={20}
-              className="calendar-display w-72 rounded-lg border bg-popover p-3 shadow-md outline-none"
+              className="calendar-display w-72 rounded-xl border border-border bg-popover p-3 shadow-popover outline-none"
               // The event preview opened from one of these rows is a CHILD of
               // this list, not an outside click. Radix portals it to <body>, so
               // pressing its close button (or anything else in it) arrived here
@@ -379,7 +379,7 @@ export default function YearView({
                   ))}
                 </div>
               ) : (
-                <div className="text-xs text-muted-foreground">
+                <div className="text-[10px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
                   {t.noEventsFound}
                 </div>
               )}
@@ -396,7 +396,7 @@ export default function YearView({
           }}
         >
           <SheetContent side="bottom" className="calendar-display max-h-[60dvh] gap-0 p-0">
-            <SheetHeader className="border-b p-4">
+            <SheetHeader className="border-b border-border p-4">
               <SheetTitle>
                 {daySheet ? (
                   <button

@@ -508,7 +508,7 @@ export function AiCommandPalette({
         }}
       >
         <div
-          className="flex shrink-0 items-center gap-1 border-b pb-2"
+          className="flex shrink-0 items-center gap-1 border-b border-border pb-2"
           onKeyDown={(e) => {
             // Header buttons own Enter; it must not also run cmdk's selected row.
             if (e.target instanceof Element && e.target.closest('button'))
@@ -744,7 +744,7 @@ export function AiCommandPalette({
                   void chat.sendMessage({ text })
                 }}
               />
-              <div className="relative mx-1 my-2 shrink-0 rounded-lg border bg-muted/30 focus-within:ring-1 focus-within:ring-ring">
+              <div className="relative mx-1 my-2 shrink-0 rounded-lg border border-border bg-muted/50 transition-shadow focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25">
                 <Textarea
                   ref={composerRef}
                   aria-label={t.aiAssistantAsk}

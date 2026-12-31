@@ -454,17 +454,16 @@ export default function DayView({
   return (
     // Mobile Form (ADR-0019): a narrower time gutter reclaims width for the
     // single day column. Desktop keeps the 84px constant untouched.
-    <div className="calendar-display flex flex-col h-full max-md:[--wv-gutter:3rem]">
-      <div className="grid grid-cols-[var(--wv-gutter,84px)_1fr] border-b relative z-30 bg-background">
+    <div className="calendar-display flex h-full flex-col bg-card max-md:[--wv-gutter:3rem]">
+      <div className="relative z-30 grid grid-cols-[var(--wv-gutter,84px)_1fr] border-b border-border bg-card">
         <div className="p-2 text-center">
-          <div className="text-sm text-muted-foreground">
+          <div className="text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
             {t.weekdays[date.getDay()]}
           </div>
           <div
             className={cn(
-              'mx-auto flex h-6 w-6 items-center justify-center text-sm',
-              isSameDay(date, today) &&
-                'rounded-md bg-cal-today text-cal-today-foreground',
+              'mx-auto mt-0.5 flex h-7 min-w-7 items-center justify-center rounded-md px-1 font-heading text-base font-semibold tracking-tight tabular-nums',
+              isSameDay(date, today) && 'bg-cal-today text-cal-today-foreground',
             )}
           >
             {format(date, 'd')}
@@ -504,7 +503,7 @@ export default function DayView({
         className="flex-1 grid grid-cols-[var(--wv-gutter,84px)_1fr] overflow-auto select-none"
         ref={scrollContainerRef}
       >
-        <div className="text-sm text-muted-foreground max-md:text-[10px]">
+        <div className="bg-muted/30 pr-2 text-right text-[11px] font-medium tabular-nums text-muted-foreground max-md:text-[10px]">
           {HOURS.map((hour) => (
             <div key={hour} className="h-[60px] relative">
               <span

@@ -176,7 +176,7 @@ export function EventRenderer({
         <div
           data-event-id={event.id}
           className={cn(
-            'absolute cursor-pointer overflow-hidden rounded-md',
+            'absolute cursor-pointer overflow-hidden rounded-md ring-1 ring-black/[0.04] ring-inset dark:ring-white/[0.05]',
             isCompact ? 'px-1.5 py-1 text-xs' : 'p-2 text-sm',
             event.color,
             _className,
@@ -199,7 +199,7 @@ export function EventRenderer({
           {canResize && (
             <>
               <div
-                className="absolute left-0 right-0 top-0 z-10 h-1.5 cursor-ns-resize rounded-t-md"
+                className="absolute top-0 right-0 left-0 z-10 h-1.5 cursor-ns-resize rounded-t-md"
                 onMouseDown={(e) =>
                   onEventResizeStart?.(
                     event,
@@ -227,7 +227,7 @@ export function EventRenderer({
             </>
           )}
           <div
-            className={cn('absolute left-0 top-0 w-1 h-full rounded-l-sm')}
+            className={cn('absolute left-0 top-0 h-full w-[3px] rounded-l-[5px]')}
             style={{ backgroundColor: getEventAccentColor(event.color) }}
           />
           <div className="pl-1">
@@ -408,7 +408,7 @@ export function AllDayEventRenderer({
           onClick={handleClick}
         >
           <div
-            className={cn('absolute left-0 top-0 w-1 h-full rounded-l-sm')}
+            className={cn('absolute left-0 top-0 h-full w-[3px] rounded-l-[5px]')}
             style={{ backgroundColor: getEventAccentColor(event.color) }}
           />
           <div

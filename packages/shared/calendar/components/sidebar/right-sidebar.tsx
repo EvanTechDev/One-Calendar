@@ -35,18 +35,18 @@ export default function RightSidebar({
       {/* max-md:hidden: on the Mobile Form the bookmark and countdown panels
           live in the left drawer's bottom tabs (ADR-0019); this rail has no
           mobile surface. The main area drops its pr-14 in step. */}
-      <div className="w-14 bg-background border-l flex-col items-center py-4 absolute right-0 top-16 bottom-0 z-30 flex max-md:hidden">
-        <div className="flex flex-col items-center space-y-6 flex-1">
+      <div className="absolute top-14 right-0 bottom-0 z-30 flex w-14 flex-col items-center border-l border-border bg-sidebar py-3 max-md:hidden">
+        <div className="flex flex-1 flex-col items-center gap-2">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                variant="secondary"
+                variant="ghost"
                 size="icon"
-                className="rounded-full size-10"
+                className="size-9 rounded-lg"
                 onClick={() => setBookmarkPanelOpen(true)}
                 aria-label={t.bookmarks}
               >
-                <Bookmark className="h-6 w-6 text-black dark:text-white" />
+                <Bookmark className="size-5 text-muted-foreground" />
               </Button>
             </TooltipTrigger>
             <TooltipContent className="select-none">
@@ -57,16 +57,16 @@ export default function RightSidebar({
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                variant="secondary"
+                variant="ghost"
                 size="icon"
                 className={cn(
-                  'rounded-full size-10',
-                  countdownOpen && 'ring-2 ring-primary',
+                  'size-9 rounded-lg',
+                  countdownOpen && 'bg-accent text-foreground',
                 )}
                 onClick={() => setCountdownOpen(true)}
                 aria-label={t.countdownTitle}
               >
-                <ClockDashed className="h-6 w-6 text-black dark:text-white" />
+                <ClockDashed className="size-5 text-muted-foreground" />
               </Button>
             </TooltipTrigger>
             <TooltipContent className="select-none">

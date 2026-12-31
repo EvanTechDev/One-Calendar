@@ -276,7 +276,7 @@ export function WelcomeDialog({
                   aria-hidden="true"
                   className="absolute -inset-12 rounded-full bg-primary/5 blur-2xl"
                 />
-                <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-inset ring-primary/15">
+                <div className="relative flex h-20 w-20 items-center justify-center rounded-xl border border-border bg-muted shadow-card">
                   {/* No `text-primary`: the logo carries its own colours. */}
                   <WelcomeIcon className="h-9 w-9" />
                 </div>
@@ -303,7 +303,7 @@ export function WelcomeDialog({
                 {settingSteps.map((s) => (
                   <span
                     key={s.key}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-xs font-medium text-muted-foreground"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground"
                   >
                     <s.icon className="h-3.5 w-3.5" />
                     {s.title}
@@ -337,7 +337,7 @@ export function WelcomeDialog({
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-between border-t bg-muted/20 px-6 py-4">
+          <div className="flex items-center justify-between border-t border-border bg-muted/40 px-6 py-3">
             <div className="flex gap-2">
               {!isFirst && (
                 <Button variant="outline" size="sm" onClick={handlePrev}>

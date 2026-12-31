@@ -306,40 +306,37 @@ export function SidebarBody({
 
   return (
     <TooltipProvider delayDuration={300}>
-      <div className="p-4">
-        <div className="mb-3 flex items-center">
-          {/* Decorative: the heading beside it already names the brand. */}
-          {/* size-7 (28px), one step over the 24px it replaced: the artwork has
-              a gradient plate with padding baked in, so it reads smaller than
-              the old bare glyph did at the same box. */}
-          <ZentraLogo decorative className="mr-2 size-7 shrink-0" />
-          {embedded ? (
-            <h2 className="select-none text-lg font-semibold">Zentra Calendar</h2>
-          ) : (
-            <h1 className="select-none text-lg font-semibold">Zentra Calendar</h1>
-          )}
+      <div className="flex h-full flex-col">
+        <div className="flex flex-col gap-2.5 border-b border-border px-3 py-3">
+          <div className="flex h-7 items-center gap-2 px-1">
+            {/* Decorative: the heading beside it already names the brand.
+                size-6 keeps the gradient plate optically aligned with the
+                15px wordmark rather than overpowering it. */}
+            <ZentraLogo decorative className="size-6 shrink-0" />
+            {embedded ? (
+              <h2 className="select-none font-heading text-[15px] font-semibold tracking-tight">
+                Zentra Calendar
+              </h2>
+            ) : (
+              <h1 className="select-none font-heading text-[15px] font-semibold tracking-tight">
+                Zentra Calendar
+              </h1>
+            )}
+          </div>
+
+          <Button
+            className="h-9 w-full justify-center gap-1.5"
+            onClick={onCreateEvent}
+            variant="default"
+          >
+            <Plus className="size-4" />
+            {t.createEvent}
+          </Button>
         </div>
 
-        {/*
-          The hover is overridden too, not just the base. `variant="secondary"`
-          derives its hover from `--secondary` via color-mix, so setting only the
-          background would make the button jump back to the stock gray on hover.
-        */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              className="mx-auto mb-4 h-10 w-full justify-center bg-cal-create hover:bg-[color-mix(in_oklch,var(--cal-create),var(--foreground)_5%)]"
-              onClick={onCreateEvent}
-              variant="secondary"
-            >
-              {t.createEvent}
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{t.createEvent}</TooltipContent>
-        </Tooltip>
-
-        <div className="mt-2">
-          <Calendar
+        <div className="flex-1 overflow-y-auto px-3 py-3">
+          <div className="overflow-hidden rounded-lg border border-border bg-card shadow-card">
+            <Calendar
             mode="single"
             selected={localSelectedDate}
             formatters={{
@@ -350,34 +347,34 @@ export function SidebarBody({
               setLocalSelectedDate(date)
               if (date) onDateSelect(date)
             }}
-                    className="calendar-display rounded-lg border"
+                    className="calendar-display w-full p-2"
             captionLayout="dropdown"
           />
         </div>
 
-        <div className="mt-8 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="select-none text-sm font-medium">
+        <div className="mt-5 space-y-0.5">
+          <div className="flex items-center justify-between px-1.5 pb-1.5">
+            <span className="select-none text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
               {t.myCalendars}
             </span>
           </div>
           {calendars.map((calendar) => (
             <div
               key={calendar.id}
-              className="flex items-center justify-between"
+              className="group flex h-7.5 items-center justify-between rounded-md px-1.5 transition-colors hover:bg-accent"
             >
-              <div className="flex items-center space-x-2">
+              <div className="flex min-w-0 items-center gap-2">
                 <Checkbox
                   checked={selectedCategoryFilters.includes(calendar.id)}
                   onCheckedChange={(checked) =>
                     onCategoryFilterChange?.(calendar.id, checked === true)
                   }
-                  className="h-4 w-4 rounded-md border-0 data-checked:text-white"
+                  className="h-3.5 w-3.5 rounded-[4px] border-0 shadow-none data-checked:text-white dark:border-0"
                   style={{
                     backgroundColor: getCategoryAccentColor(calendar.color),
                   }}
                 />
-                <span className="text-sm">{calendar.name}</span>
+                <span className="truncate text-[13px] font-medium text-foreground/90">{calendar.name}</span>
               </div>
               <div className="flex items-center">
                 <DropdownMenu>
@@ -387,7 +384,7 @@ export function SidebarBody({
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7"
+                          className="size-6 text-muted-foreground opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 md:data-[state=open]:opacity-100"
                           aria-label={`${t.more}: ${calendar.name}`}
                         >
                           <MoreHorizontal className="h-4 w-4" />
@@ -441,7 +438,7 @@ export function SidebarBody({
             </div>
           ))}
           {calendars.length > 0 && (
-            <div className="flex items-center space-x-2">
+            <div className="group flex h-7.5 items-center gap-2 rounded-md px-1.5 transition-colors hover:bg-accent">
               <Checkbox
                 checked={selectedCategoryFilters.includes('__uncategorized__')}
                 onCheckedChange={(checked) =>
@@ -450,15 +447,15 @@ export function SidebarBody({
                     checked === true,
                   )
                 }
-                className="h-4 w-4 rounded-md border border-muted-foreground/60"
+                className="h-3.5 w-3.5 rounded-[4px] border-input"
               />
-              <span className="text-sm text-muted-foreground">
+              <span className="truncate text-[13px] font-medium text-muted-foreground">
                 {t.uncategorized}
               </span>
             </div>
           )}
           {showAddCategory ? (
-            <div className="flex items-center space-x-2">
+            <div className="mt-1 flex items-center gap-1.5 px-0.5">
               <Input
                 value={newCategoryName}
                 onChange={(e) => setNewCategoryName(e.target.value)}
@@ -479,13 +476,14 @@ export function SidebarBody({
             <Button
               variant="ghost"
               size="sm"
-              className="w-full justify-start text-muted-foreground"
+              className="mt-1 h-7.5 w-full justify-start px-1.5 text-[13px] font-medium"
               onClick={() => setManageCategoriesOpen(true)}
             >
               <Plus className="mr-2 h-4 w-4" />
               {t.addNewCalendar}
             </Button>
           )}
+        </div>
         </div>
       </div>
 
@@ -674,7 +672,7 @@ export default function Sidebar({
         // the main area (`min-w-0 flex-1`) is the side that gives way.
         // `max-md:hidden`: below the 768px breakpoint the drawer (see
         // MobileSidebarDrawer) is the sidebar's only surface (ADR-0018).
-        'max-md:hidden shrink-0 border-r bg-background overflow-y-auto transition-all duration-300 ease-in-out',
+        'max-md:hidden shrink-0 border-r border-border bg-sidebar overflow-y-auto transition-all duration-300 ease-in-out',
         isCollapsed ? 'w-0 opacity-0 overflow-hidden' : 'w-[247px] opacity-100',
       )}
       onTransitionEnd={(event) => {

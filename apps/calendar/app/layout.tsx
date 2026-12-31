@@ -1,6 +1,5 @@
 import './globals.css'
-import { Instrument_Sans, Inter, Geist } from 'next/font/google'
-import { GeistSans } from 'geist/font/sans'
+import { Instrument_Sans, Inter } from 'next/font/google'
 import { headers } from 'next/headers'
 import { cn } from '@zntr/utils'
 import { ThemeProvider } from '@/components/theme-provider'
@@ -12,13 +11,19 @@ import type React from 'react'
 import { AVAILABLE_THEMES } from '@zntr/shared/calendar/lib/theme'
 import { APP_SUBTITLE, APP_TITLE } from '@/lib/metadata'
 
-const geistHeading = Geist({ subsets: ['latin'], variable: '--font-heading' })
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' })
-
+// Instrument Sans carries the editorial voice: date headings, dialog titles,
+// and the brand row. Inter stays on the working UI so dense controls remain
+// neutral and legible at 13–14px.
 const instrumentSans = Instrument_Sans({
   subsets: ['latin'],
-  variable: '--font-instrument-sans',
+  variable: '--font-heading',
+  display: 'swap',
+})
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  display: 'swap',
 })
 
 export const metadata: Metadata = {
@@ -42,10 +47,10 @@ export default async function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn('font-sans', inter.variable, geistHeading.variable)}
+      className={cn('font-sans', inter.variable, instrumentSans.variable)}
     >
       <body
-        className={`${GeistSans.className} ${instrumentSans.variable} antialiased`}
+        className={`${inter.className} ${instrumentSans.variable} antialiased`}
       >
         <ThemeProvider
           nonce={nonce}

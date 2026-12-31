@@ -558,9 +558,9 @@ export function CountdownBody() {
             </div>
           </div>
 
-          <div className="divide-y rounded-lg border bg-card">
+          <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card shadow-card">
             <div className="flex items-center gap-3 px-4 py-3">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
                 <CalendarIcon className="h-4 w-4" />
               </span>
               <span className="min-w-0 flex-1 select-none text-sm text-muted-foreground">
@@ -569,7 +569,7 @@ export function CountdownBody() {
               <span className="text-sm font-medium">{formattedDate}</span>
             </div>
             <div className="flex items-center gap-3 px-4 py-3">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
                 <Clock className="h-4 w-4" />
               </span>
               <span className="min-w-0 flex-1 select-none text-sm text-muted-foreground">
@@ -581,7 +581,7 @@ export function CountdownBody() {
             </div>
             {selectedCountdown.description && (
               <div className="flex gap-3 px-4 py-3">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
                   <FileText className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">

@@ -511,29 +511,28 @@ export default function EventPreview({
             onOpenChange(false)
           }}
         >
-          <div className="flex justify-between items-center p-5">
-            <div className="w-24" />
-            <div className="flex space-x-2 ml-auto">
+          <div className="flex items-center justify-end gap-0.5 border-b border-border px-3 py-2">
+            <div className="ml-auto flex items-center gap-0.5">
               {!event.viewOnly && (
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => onEdit()}
-                  className="h-8 w-8"
+                  className="size-8 text-muted-foreground"
                 >
-                  <Edit2 className="h-5 w-5" />
+                  <Edit2 className="h-4 w-4" />
                 </Button>
               )}
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={toggleBookmark}
-                className="h-8 w-8"
+                className="size-8 text-muted-foreground"
               >
                 <Bookmark
                   className={cn(
-                    'h-5 w-5',
-                    isBookmarked ? 'fill-blue-500 text-blue-500' : '',
+                    'h-4 w-4',
+                    isBookmarked && 'fill-blue-500 text-blue-500',
                   )}
                 />
               </Button>
@@ -541,30 +540,30 @@ export default function EventPreview({
                 variant="ghost"
                 size="icon"
                 onClick={handleDeleteClick}
-                className="h-8 w-8"
+                className="size-8 text-muted-foreground"
               >
-                <Trash2 className="h-5 w-5" />
+                <Trash2 className="h-4 w-4" />
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => onOpenChange(false)}
-                className="h-8 w-8 ml-2"
+                className="ml-1 size-8 text-muted-foreground"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </Button>
             </div>
           </div>
 
-          <div className="px-5 pb-5 flex">
+          <div className="flex px-5 pt-5 pb-4">
             <div
-              className="w-2 self-stretch rounded-full mr-4"
+              className="mr-4 w-1.5 self-stretch rounded-full"
               style={{ backgroundColor: getEventAccentColor(event.color) }}
             />
 
             <div className="flex-1">
               <h2
-                className="mb-1 text-2xl font-bold break-words break-all overflow-hidden [overflow-wrap:anywhere]"
+                className="mb-1.5 font-heading text-[21px] leading-snug font-semibold tracking-tight break-words overflow-hidden [overflow-wrap:anywhere]"
                 style={{
                   display: '-webkit-box',
                   WebkitLineClamp: 2,
@@ -573,14 +572,14 @@ export default function EventPreview({
               >
                 {event.title}
               </h2>
-              <p className="text-muted-foreground">{formatDateRange()}</p>
+              <p className="text-[13px] text-muted-foreground">{formatDateRange()}</p>
             </div>
           </div>
 
-          <div className="px-5 pb-5 space-y-4">
+          <div className="space-y-3.5 px-5 pb-5 text-[13px] leading-relaxed">
             {event.location && event.location.trim() !== '' && (
               <div className="flex items-start">
-                <MapPin className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
+                <MapPin className="mt-0.5 mr-2.5 h-4 w-4 shrink-0 text-muted-foreground" />
                 <div className="flex-1">
                   <p>{event.location}</p>
                 </div>
@@ -589,7 +588,7 @@ export default function EventPreview({
 
             {meeting && (
               <div className="flex items-start">
-                <Video className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
+                <Video className="mt-0.5 mr-2.5 h-4 w-4 shrink-0 text-muted-foreground" />
                 <MeetingLinkControls
                   meeting={meeting}
                   urgent={isJoinUrgent(timing)}
@@ -600,7 +599,7 @@ export default function EventPreview({
 
             {invites.length > 0 && (
               <div className="flex items-start">
-                <Users className="h-5 w-5 mr-3 mt-0.5 text-muted-foreground" />
+                <Users className="mt-0.5 mr-2.5 h-4 w-4 shrink-0 text-muted-foreground" />
                 <div className="min-w-0 flex-1">
                   <div
                     className="flex min-w-0 items-center justify-between gap-2 cursor-pointer"
@@ -646,7 +645,7 @@ export default function EventPreview({
                                 {organizerInfo.name || organizerInfo.email}
                               </span>
                               <span className="ml-1.5 shrink-0">
-                                <Badge className="bg-muted text-muted-foreground">
+                                <Badge variant="secondary" className="text-muted-foreground">
                                   {_t.organizer}
                                 </Badge>
                               </span>
