@@ -249,16 +249,16 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <section className="space-y-3">
+    <section className="space-y-3 border-t border-border/70 pt-6 first:border-t-0 first:pt-0">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-2.5 min-w-0">
-          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border bg-muted/40">
-            <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-          </span>
+        <div className="flex min-w-0 items-start gap-2">
+          <Icon className="mt-[3px] h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <div className="min-w-0">
-            <h3 className="text-sm font-medium leading-6">{title}</h3>
+            <h3 className="text-[13px] font-medium leading-5">{title}</h3>
             {description ? (
-              <p className="text-xs text-muted-foreground">{description}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                {description}
+              </p>
             ) : null}
           </div>
         </div>
@@ -369,17 +369,17 @@ function ScopePicker({
         </div>
       </div>
 
-      <div className="divide-y rounded-md border">
+      <div className="divide-y divide-border/70 rounded-xl bg-muted/50">
         {MCP_SCOPE_GROUPS.map((group) => {
           const readScope = group.scopes.find((s) => s.endsWith(':read'))
           const writeScope = group.scopes.find((s) => s.endsWith(':write'))
           return (
             <div
               key={group.resource}
-              className="flex items-center justify-between gap-3 px-3 py-2"
+              className="flex items-center justify-between gap-3 px-4 py-2.5"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm">{group.label}</p>
+                <p className="truncate text-[13px] font-medium">{group.label}</p>
                 <p className="truncate text-xs text-muted-foreground">
                   {group.description}
                 </p>
@@ -434,7 +434,7 @@ function SectionSkeleton({ rows = 2 }: { rows?: number }) {
   return (
     <div className="space-y-2" aria-busy="true">
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="h-14 animate-pulse rounded-md bg-muted/50" />
+        <div key={i} className="h-14 animate-pulse rounded-xl bg-muted/50" />
       ))}
     </div>
   )
@@ -443,30 +443,22 @@ function SectionSkeleton({ rows = 2 }: { rows?: number }) {
 export default function MCPSettings() {
   const t = useMcpTranslations()
 
-  // `rounded-lg border p-4` matches the import/export and build-info panels, so
-  // switching settings tabs no longer changes the visual container.
+  // Borderless like the analytics panels: one continuous column divided by
+  // hairlines, with every list and field group sitting on an inset muted
+  // surface instead of its own outlined box.
   return (
-    <div className="w-full space-y-4">
-      <div className="w-full space-y-6 rounded-lg border p-4">
-        <div>
-          <h2 className="flex items-center gap-2 text-base font-semibold">
-            <McpIcon className="size-4" />
-            {t.settingsMcp}
-          </h2>
-          <p className="text-sm text-muted-foreground">{t.settingsMcpDesc}</p>
-        </div>
+    <div className="w-full space-y-5">
+      <div className="space-y-1">
+        <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight">
+          <McpIcon className="size-4" />
+          {t.settingsMcp}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t.settingsMcpDesc}</p>
+      </div>
+      <div className="space-y-5">
         <MCPConnection />
-      </div>
-
-      <div className="w-full rounded-lg border p-4">
         <MCPApiKeys />
-      </div>
-
-      <div className="w-full rounded-lg border p-4">
         <MCPOAuthApps />
-      </div>
-
-      <div className="w-full rounded-lg border p-4">
         <MCPAuditLogs />
       </div>
     </div>
@@ -525,10 +517,19 @@ function MCPConnection() {
             */}
             <span
               className={cn(
-                'max-w-[8rem] truncate text-xs',
+                'flex max-w-[9rem] items-center gap-1.5 truncate text-xs',
                 enabled ? 'text-foreground' : 'text-muted-foreground',
               )}
             >
+              <span
+                aria-hidden
+                className={cn(
+                  'size-1.5 shrink-0 rounded-full',
+                  enabled
+                    ? 'bg-emerald-500 shadow-[0_0_0_3px_color-mix(in_oklch,var(--color-emerald-500)_18%,transparent)]'
+                    : 'bg-muted-foreground/40',
+                )}
+              />
               {enabled ? t.mcpEnabled : t.mcpDisabled}
             </span>
             <Switch
@@ -542,7 +543,7 @@ function MCPConnection() {
     >
       <div
         className={cn(
-          'rounded-md border p-3 transition-opacity',
+          'rounded-xl bg-muted/50 p-3.5 transition-opacity',
           !enabled && 'opacity-60',
         )}
       >
@@ -562,7 +563,9 @@ function MCPConnection() {
             {t.copy}
           </Button>
         </div>
-        <code className="mt-1 block break-all font-mono text-sm">{url}</code>
+        <code className="mt-1.5 block break-all font-mono text-[13px] tabular-nums">
+          {url}
+        </code>
         {/*
           One sentence, not prose with a `<span className="font-medium">` in the
           middle. "Bearer" is the literal scheme name, so emphasising it meant
@@ -679,7 +682,7 @@ function MCPApiKeys() {
       {isLoading ? (
         <SectionSkeleton />
       ) : keys.length === 0 ? (
-        <Empty className="border border-dashed py-8">
+        <Empty className="rounded-xl border-0 bg-muted/40 py-9">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <Key />
@@ -695,13 +698,13 @@ function MCPApiKeys() {
           </EmptyContent>
         </Empty>
       ) : (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y divide-border/70 rounded-xl bg-muted/50">
           {keys.map((key) => {
             const lastUsed = formatRelative(key.lastUsedAt, t, language)
             return (
               <li
                 key={key.id}
-                className="flex items-center justify-between gap-3 px-3 py-2.5"
+                className="flex items-center justify-between gap-3 px-4 py-3"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2">
@@ -820,7 +823,7 @@ function MCPApiKeys() {
             <DialogDescription>{t.mcpKeyCreatedDesc}</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <div className="flex items-center gap-2 rounded-md border bg-muted/40 p-2">
+            <div className="flex items-center gap-2 rounded-xl bg-muted/70 p-2.5">
               <code className="flex-1 break-all font-mono text-xs">
                 {revealCreatedKey
                   ? createdKey
@@ -964,7 +967,7 @@ function MCPOAuthApps() {
       {isLoading ? (
         <SectionSkeleton rows={1} />
       ) : apps.length === 0 ? (
-        <Empty className="border border-dashed py-8">
+        <Empty className="rounded-xl border-0 bg-muted/40 py-9">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <Globe />
@@ -974,11 +977,11 @@ function MCPOAuthApps() {
           </EmptyHeader>
         </Empty>
       ) : (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y divide-border/70 rounded-xl bg-muted/50">
           {apps.map((app) => (
             <li
               key={app.id}
-              className="flex items-center justify-between gap-3 px-3 py-2.5"
+              className="flex items-center justify-between gap-3 px-4 py-3"
             >
               <div className="min-w-0 space-y-1">
                 <span className="truncate text-sm font-medium">
@@ -1315,7 +1318,7 @@ function MCPAuditLogs() {
       {isLoading ? (
         <SectionSkeleton rows={3} />
       ) : logs.length === 0 ? (
-        <Empty className="border border-dashed py-8">
+        <Empty className="rounded-xl border-0 bg-muted/40 py-9">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <ScrollText />
@@ -1331,9 +1334,9 @@ function MCPAuditLogs() {
           </EmptyHeader>
         </Empty>
       ) : (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y divide-border/70 rounded-xl bg-muted/50">
           {logs.map((log) => (
-            <li key={log.id} className="flex items-start gap-2.5 px-3 py-2">
+            <li key={log.id} className="flex items-start gap-2.5 px-4 py-2.5">
               <span
                 className={cn(
                   'mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full',
