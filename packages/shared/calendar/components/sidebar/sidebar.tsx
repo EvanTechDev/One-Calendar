@@ -679,7 +679,11 @@ export default function Sidebar({
         // the main area (`min-w-0 flex-1`) is the side that gives way.
         // `max-md:hidden`: below the 768px breakpoint the drawer (see
         // MobileSidebarDrawer) is the sidebar's only surface (ADR-0018).
-        'max-md:hidden shrink-0 overflow-hidden border-r bg-background transition-[width] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
+        // Frosted glass: the shell beside it is a flat surface, so the
+        // vibrancy has to be painted in — a translucent grey plate, a blur
+        // pass for anything that scrolls beneath, and a soft ambient wash
+        // drawn from the calendar accent so the frost has colour to pick up.
+        'max-md:hidden relative isolate shrink-0 overflow-hidden border-r bg-surface-secondary/65 backdrop-blur-2xl backdrop-saturate-[1.8] transition-[width] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] dark:bg-surface-secondary/60',
         isCollapsed
           ? 'w-0 border-transparent'
           : 'w-[247px] border-border/70',
@@ -701,13 +705,17 @@ export default function Sidebar({
         `invisible` switch that made the panel vanish on the first frame.
       */}
       <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_0%,color-mix(in_oklch,var(--cal-accent)_20%,transparent),transparent_62%),radial-gradient(90%_70%_at_100%_100%,color-mix(in_oklch,var(--ring)_12%,transparent),transparent_65%)] opacity-70 dark:opacity-40"
+      />
+      <div
         aria-hidden={isCollapsed || undefined}
         inert={isCollapsed || undefined}
         className={cn(
           // No opacity fade here: the curve is front-loaded, so a fade
           // finishes long before the clip does and the panel reads as
           // stuck on an empty strip. The clip alone reveals the slide.
-          'h-full w-[247px] overflow-y-auto [transform:translateZ(0)] will-change-transform transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
+          'relative h-full w-[247px] overflow-y-auto [transform:translateZ(0)] will-change-transform transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
           isCollapsed
             ? 'pointer-events-none -translate-x-10'
             : 'translate-x-0',
